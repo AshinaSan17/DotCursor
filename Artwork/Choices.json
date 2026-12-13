@@ -1,0 +1,170 @@
+[
+  {
+    "group": "灵动",
+    "id": "sky-breeze",
+    "note": "先转眼，再顺着微风轻轻浮起。",
+    "poster": 5,
+    "title": "灵动"
+  },
+  {
+    "group": "灵动",
+    "id": "sky-sail",
+    "note": "目光先行，云朵跟着左右轻摆。",
+    "poster": 1,
+    "title": "漫游"
+  },
+  {
+    "group": "灵动",
+    "id": "sky-grin",
+    "note": "飘到高处时，眼睛弯成两道月牙。",
+    "poster": 8,
+    "title": "浅笑"
+  },
+  {
+    "group": "灵动",
+    "id": "sky-read",
+    "note": "慢慢呼吸，偶尔瞄一眼箭头尖。",
+    "poster": 0,
+    "title": "静读"
+  },
+  {
+    "group": "四季",
+    "id": "sky-sprout",
+    "note": "两片小叶子在头顶随风摇晃。",
+    "poster": 5,
+    "title": "春芽"
+  },
+  {
+    "group": "四季",
+    "id": "sky-bloom",
+    "note": "戴一朵金色小花，笑眯眯地飘过。",
+    "poster": 6,
+    "title": "夏花"
+  },
+  {
+    "group": "四季",
+    "id": "sky-maple",
+    "note": "枫叶一晃，云朵也跟着摇摆。",
+    "poster": 8,
+    "title": "秋叶"
+  },
+  {
+    "group": "四季",
+    "id": "sky-frost",
+    "note": "一片冰蓝的雪花，轻轻落在云上。",
+    "poster": 2,
+    "title": "初雪"
+  },
+  {
+    "group": "互动",
+    "id": "sky-look",
+    "note": "歪着脑袋，悄悄看向右边。",
+    "poster": 6,
+    "title": "张望"
+  },
+  {
+    "group": "互动",
+    "id": "sky-nod",
+    "note": "轻轻点两下头，第二下更轻。",
+    "poster": 7,
+    "title": "点头"
+  },
+  {
+    "group": "互动",
+    "id": "sky-wink",
+    "note": "微微侧身，朝你眨一下右眼。",
+    "poster": 10,
+    "title": "眨一眼"
+  },
+  {
+    "group": "互动",
+    "id": "sky-snug",
+    "note": "靠近箭头，闭上眼睛歇一会儿。",
+    "poster": 11,
+    "title": "贴贴"
+  },
+  {
+    "group": "日常",
+    "id": "sky-idle",
+    "note": "小小一团白云，缓慢起伏。",
+    "poster": 0,
+    "title": "云团"
+  },
+  {
+    "group": "日常",
+    "id": "sky-float",
+    "note": "一边轻轻旋转，一边上下漂浮。",
+    "poster": 5,
+    "title": "漂浮"
+  },
+  {
+    "group": "日常",
+    "id": "sky-blink",
+    "note": "连眨两次眼睛，再看看两旁。",
+    "poster": 8,
+    "title": "眨眨眼"
+  },
+  {
+    "group": "日常",
+    "id": "sky-still",
+    "note": "箭头旁的云朵安静不动。",
+    "poster": 0,
+    "title": "静静"
+  },
+  {
+    "group": "表情",
+    "id": "sky-peek",
+    "note": "歪歪头，看看左右有什么。",
+    "poster": 6,
+    "title": "好奇"
+  },
+  {
+    "group": "表情",
+    "id": "sky-happy",
+    "note": "一直眯着笑眼，轻轻晃动。",
+    "poster": 3,
+    "title": "开心"
+  },
+  {
+    "group": "表情",
+    "id": "sky-shy",
+    "note": "垂下眼睛，悄悄望向一边。",
+    "poster": 17,
+    "title": "害羞"
+  },
+  {
+    "group": "表情",
+    "id": "sky-sleep",
+    "note": "闭起眼睛，慢慢打个小盹。",
+    "poster": 0,
+    "title": "打盹"
+  },
+  {
+    "group": "玩耍",
+    "id": "sky-hop",
+    "note": "大一点的云朵，跳起、眯眼笑，再弹一下。",
+    "poster": 7,
+    "title": "雀跃"
+  },
+  {
+    "group": "玩耍",
+    "id": "sky-pop",
+    "note": "轻轻一跃，落地时压扁一点。",
+    "poster": 6,
+    "title": "轻跳"
+  },
+  {
+    "group": "玩耍",
+    "id": "sky-spin",
+    "note": "眼睛看着前方，身体慢慢转一圈。",
+    "poster": 9,
+    "title": "转圈"
+  },
+  {
+    "group": "玩耍",
+    "id": "sky-bounce",
+    "note": "轻晃一下，慢慢停下来。",
+    "poster": 7,
+    "title": "回弹"
+  }
+]

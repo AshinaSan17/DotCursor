@@ -1,0 +1,11 @@
+.build/
+.DS_Store
+*.xcuserstate
+xcuserdata/
+*.app/
+*.dmg
+*.zip
+Before.plist
+.env
+*.p12
+*.mobileprovision
