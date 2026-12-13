@@ -15,6 +15,14 @@ ROLES = {
 }
 
 
+ROLE_NAMES = {
+    'Hand': 'Link Select', 'No': 'Unavailable', 'AppStarting': 'Working in Background',
+    'Help': 'Help Select', 'IBeam': 'Text Select', 'Crosshair': 'Precision Select',
+    'SizeAll': 'Move', 'SizeWE': 'Horizontal Resize', 'SizeNS': 'Vertical Resize',
+    'SizeNWSE': 'Diagonal Resize 1 (↖↘)', 'SizeNESW': 'Diagonal Resize 2 (↗↙)'
+}
+
+
 def write_zip(path, files):
     with ZipFile(path, 'w') as archive:
         for name, data in sorted(files.items()):
@@ -40,6 +48,7 @@ def package(cursors, output, build):
     assert app['DotCursor.exe'][:2] == b'MZ'
     assert (WINDOWS / 'Assets' / 'DotCursor.pack').read_bytes() in app['DotCursor.exe']
     app['先读我.txt'] = text_file((WINDOWS / 'AppGuide.txt').read_text(encoding='utf-8'))
+    app['ReadMe.txt'] = text_file((WINDOWS / 'AppGuide.en.txt').read_text(encoding='utf-8'))
     write_zip(app_zip, app)
 
     choices = json.loads((WINDOWS.parent / 'Artwork' / 'Choices.json').read_bytes())
@@ -52,12 +61,21 @@ def package(cursors, output, build):
     for name, label in ROLES.items():
         guide += f'  {name:12s}  {label}\n'
     manual = {'先读我.txt': text_file(guide), 'Index.tsv': (cursors / 'Index.tsv').read_bytes()}
+    en = json.loads((WINDOWS.parent / 'Localization' / 'en.json').read_bytes())
+    english = (WINDOWS / 'CursorGuide.en.txt').read_text(encoding='utf-8')
+    english += '\nArrows  ·  Normal Select\n'
+    for name, label in names.items():
+        english += f'  {name:12s}  {en[label]}\n'
+    english += '\nRoles and Small  ·  Other pointers\n'
+    for name, label in ROLE_NAMES.items():
+        english += f'  {name:12s}  {label}\n'
+    manual['ReadMe.txt'] = text_file(english)
     for folder, stems in [('Arrows', names), ('Roles', ROLES), ('Small', ROLES)]:
         for stem in stems:
             for ext in (['cur'] if stem == 'still' else ['cur', 'ani']):
                 relative = f'{folder}/{stem}.{ext}'
                 manual[relative] = (cursors / relative).read_bytes()
-    assert len(manual) == 93
+    assert len(manual) == 94
     write_zip(manual_zip, manual)
     with (output / 'Windows-SHA256SUMS').open('wb') as checksums:
         for path in (app_zip, manual_zip):

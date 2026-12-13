@@ -1,8 +1,12 @@
 # DotCursor for Windows 11
 
-[应用版 ZIP](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.1/DotCursor-Windows11.zip) · [纯指针包 ZIP](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.1/DotCursor-Windows11-Cursors.zip) · [版本说明](https://github.com/AshinaSan17/DotCursor/releases/tag/v2.1.0-win.1) · [返回主页](../README.md)
+[应用版 ZIP](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.2/DotCursor-Windows11.zip) · [纯指针包 ZIP](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.2/DotCursor-Windows11-Cursors.zip) · [版本说明](https://github.com/AshinaSan17/DotCursor/releases/tag/v2.1.0-win.2) · [返回主页](../README.md)
 
-![Windows 版默认的灵动系列与指针预览](../Docs/windows-app.png)
+![Windows 版默认的灵动系列与指针预览](../Docs/windows-en.png)
+
+点击右上角的语言菜单即可选择「跟随系统」「简体中文」或「English」。选择会保存在 `%LOCALAPPDATA%\DotCursor\Language.txt`，切回跟随系统时会移除该偏好。压缩包内含中英文说明。
+
+[English instructions](../Docs/English.md#windows-11-preview) · [App guide](AppGuide.en.txt) · [Standalone cursor guide](CursorGuide.en.txt)
 
 ## 选择安装方式
 
@@ -13,7 +17,7 @@
 
 **应用版**　把 ZIP 解压到本地目录，双击 `DotCursor.exe`。保留同目录的 `DotCursor.exe.config`。选「灵动」和「仅箭头」，再点「应用指针」。先试试点击和拖动，觉得合适再切换到「常用」或「全套」。预览时可以切换深浅背景、查看原尺寸或加浅色描边。第一次打开时会参考系统动画选项。如果想看动态效果，确认「关闭动画」没有勾选。
 
-应用使用 [Windows 的 .NET Framework 4.8 运行环境](https://learn.microsoft.com/zh-cn/dotnet/framework/install/on-windows-and-server)，普通用户即可使用。程序没有代码签名。若系统提示无法运行，可选择纯指针包。可以在 PowerShell 中用 `Get-FileHash .\DotCursor-Windows11.zip -Algorithm SHA256` 核对文件，与同一版本的 [Windows-SHA256SUMS](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.1/Windows-SHA256SUMS) 比对。
+应用使用 [Windows 的 .NET Framework 4.8 运行环境](https://learn.microsoft.com/zh-cn/dotnet/framework/install/on-windows-and-server)，普通用户即可使用。程序没有代码签名。若系统提示无法运行，可选择纯指针包。可以在 PowerShell 中用 `Get-FileHash .\DotCursor-Windows11.zip -Algorithm SHA256` 核对文件，与同一版本的 [Windows-SHA256SUMS](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.2/Windows-SHA256SUMS) 比对。
 
 **纯指针包**　解压到一个固定目录。按 **Win+R**，输入 `main.cpl`，在「指针」页先另存原方案。选「正常选择」→「浏览」→ `Arrows\breeze.ani` →「应用」。用 `breeze.cur` 可以换成静态版。其他状态可以从 `Roles` 或 `Small` 选择，两套的云朵大小不同。具体文件名见压缩包里的「先读我.txt」。使用期间请保留解压目录。
 
@@ -40,6 +44,7 @@ Windows 版使用 [系统指针文件](https://learn.microsoft.com/en-us/windows
 ```powershell
 dotnet build Windows/DotCursor.csproj -c Release
 dotnet run --project Windows/Tests/Tests.csproj -c Release -- .build/Cursors
+python Tests/check_translations.py
 python Windows/Tools/verify.py .build/Cursors
 python Windows/Tools/package.py .build/Cursors .build/packages
 ```

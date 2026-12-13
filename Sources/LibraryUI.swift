@@ -236,7 +236,7 @@ struct Stage: View {
               .background(.white.opacity(model.dark ? 0.14 : 0.7), in: Capsule())
           }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().tint(
             model.dark ? Color(white: 0.94) : iris
-          ).disabled(model.roleCount == 1)
+          ).disabled(model.roleCount == 1).id(model.language)
           Spacer()
           Text(
             model.preview.frames.count == 1
@@ -384,6 +384,8 @@ struct Details: View {
       Picker(tr("应用范围"), selection: $model.selected.scope) {
         ForEach(scopes.indices, id: \.self) { i in Text(tr(scopes[i])).tag(i) }
       }.pickerStyle(.segmented).labelsHidden()
+        // AppKit caches the segmented control's labels until its identity changes.
+        .id(model.language)
       Text(tr(copy[model.selected.scope])).font(.system(size: 12)).foregroundStyle(.secondary)
         .lineSpacing(2).frame(maxWidth: .infinity, minHeight: 37, alignment: .topLeading).fixedSize(
           horizontal: false, vertical: true)
@@ -426,6 +428,7 @@ struct MainView: View {
             .padding(.horizontal, 11).frame(height: 28)
             .background(.white.opacity(0.84), in: Capsule())
         }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+          .id(model.language)
           .accessibilityLabel(tr("语言")).accessibilityValue(L10n.effective.name)
           .help("Language · 简体中文 / English")
         Button {

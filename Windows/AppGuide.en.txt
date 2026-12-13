@@ -1,0 +1,26 @@
+DotCursor  ·  Windows 11 Preview 2
+
+Getting started
+
+1. Extract the entire ZIP. Keep DotCursor.exe and DotCursor.exe.config together.
+2. Open DotCursor.exe. Use the language menu in the top right to select
+   System default, English or Simplified Chinese (简体中文).
+3. Try Breeze and Arrow only first. Select Actual size to check the scale.
+4. Click Apply pointers. Once applied, the pointers stay active when you quit.
+
+Essentials keeps your usual text and drawing pointers. Full set covers 12 pointer types.
+If you prefer a still cloud, select No animation. Some apps use their own pointers.
+The app is unsigned. If Windows blocks it, use the standalone cursor ZIP instead.
+
+Restore and remove
+
+Open DotCursor and press Ctrl+R or click Restore pointers. Pointers you changed
+outside DotCursor are left alone. After restoring, delete the extracted files
+and the %LOCALAPPDATA%\DotCursor folder. Keep that folder until you finish
+restoring. It contains your original settings, language choice and pointer files.
+
+If you deleted the app, extract it again and click Restore pointers.
+If your backup is missing, press Win+R, enter main.cpl, open Pointers,
+select a saved scheme or Windows Default, and click Apply.
+
+https://github.com/AshinaSan17/DotCursor

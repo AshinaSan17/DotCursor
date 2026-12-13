@@ -1,0 +1,19 @@
+DotCursor  ·  Standalone pointers for Windows 11
+
+You can use these files in Windows without running DotCursor.
+ANI files are animated. CUR files are still. The Still design has no ANI file.
+
+Try Breeze
+
+1. Extract the ZIP to a folder you can keep in place.
+2. Press Win+R, enter main.cpl and open the Pointers tab.
+3. Click Save As to keep a copy of your current scheme.
+4. Select Normal Select, click Browse and choose Arrows\breeze.ani.
+5. Click Apply. You can change other pointers using the list below.
+
+Roles has larger clouds and Small has smaller ones. Leave Text Select unchanged
+if you want to keep your original text cursor. Working in Background and Busy
+are different pointers. The pack leaves Busy unchanged.
+
+To undo, select your saved scheme in Pointers and click Apply before deleting
+the files. DotCursor’s Ctrl+R shortcut only restores changes made by the app.
