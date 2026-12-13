@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -49,7 +50,7 @@ namespace DotCursor
             choice = art.Designs.Find(d => d.Id == saved.Choice) ?? art.Designs[0];
             scope = saved.Scope;
             edge.IsChecked = saved.Edge;
-            still.IsChecked = saved.Entries.Count == 0 ? !SystemParameters.ClientAreaAnimation : saved.Still;
+            still.IsChecked = saved.Entries.Count == 0 ? !verify && !SystemParameters.ClientAreaAnimation : saved.Still;
             Title = "DotCursor";
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             SizeToContent = SizeToContent.WidthAndHeight;
@@ -88,7 +89,12 @@ namespace DotCursor
             status.MaxWidth = 535; status.TextWrapping = TextWrapping.Wrap;
             page.Children.Add(Pair(status, footer));
             Content = new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, Child = page };
-            timer.Tick += (o, e) => { frame = (frame + 1) % film.Count; ShowFrame(); };
+            timer.Tick += (o, e) => AdvanceFrame();
+            StateChanged += (o, e) =>
+            {
+                if (WindowState == WindowState.Minimized) timer.Stop();
+                else if (film.Count > 1) timer.Start();
+            };
             still.Click += (o, e) => RefreshPreview();
             edge.Click += (o, e) => RefreshPreview();
             KeyDown += (o, e) => { if (e.Key == Key.R && Keyboard.Modifiers == ModifierKeys.Control && restoreButton.IsEnabled) Change(true); };
@@ -161,7 +167,7 @@ namespace DotCursor
                 }, scope == i, 0, 36));
             }
             scopeHint.Text = new[] {"只替换普通箭头，保留其他指针。","替换箭头、链接、禁止、加载和帮助，保留系统文本和绘图指针。",
-                "包含十二种指针。系统忙碌、手写等其他状态保留原样。"}[scope];
+                "替换 12 种指针，保留系统忙碌和手写指针。"}[scope];
             for (int i = 0; i < Artwork.Roles.Length; i++)
             {
                 int index = i;
@@ -203,6 +209,11 @@ namespace DotCursor
             cycle.Text = count == 1 ? "静态" : (sprite.Ticks / 60.0).ToString("0.00") + " 秒循环";
             note.Text = still.IsChecked == true ? "已关闭动画，所有选中的指针均显示为静态。" : choice.Note;
             ShowFrame(); if (count > 1) timer.Start();
+        }
+        private void AdvanceFrame()
+        {
+            frame = (frame + 1) % film.Count;
+            ShowFrame();
         }
         private void ShowFrame()
         {
@@ -255,6 +266,13 @@ namespace DotCursor
             foreach (var d in art.Designs)
             {
                 Choose(d);
+                if (film.Count != art.Sprites[d.Id].Count || timer.IsEnabled != (film.Count > 1))
+                    throw new InvalidDataException("Unexpected animation state: " + d.Id);
+                for (int i = 0; i < film.Count; i++)
+                {
+                    AdvanceFrame();
+                    if (image.Source != film[(i + 1) % film.Count]) throw new InvalidDataException("Animation frame did not advance.");
+                }
                 if (designs.Children.Count != 4 || roles.Children.Count != 12) throw new InvalidDataException(d.Id);
                 page.Measure(new Size(872, 600)); page.Arrange(new Rect(page.DesiredSize)); page.UpdateLayout();
                 if (image.Source == null || image.ActualWidth <= 0 || ((Button)designs.Children[0]).ActualWidth <= 0)
@@ -307,6 +325,8 @@ namespace DotCursor
                 BorderThickness = new Thickness(on ? 1.7 : 1),
                 Margin = width == 0 ? new Thickness(3) : new Thickness(0)
             };
+            if (content is StackPanel card && card.Children.OfType<TextBlock>().FirstOrDefault() is TextBlock caption)
+                AutomationProperties.SetName(b, caption.Text);
             if (width > 0) b.Width = width;
             b.Click += (o, e) => action();
             b.MouseEnter += (o, e) => b.BorderBrush = Blue;

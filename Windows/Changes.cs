@@ -125,7 +125,7 @@ namespace DotCursor
                     store.Write(pair.Key, pair.Value);
                     if (!pair.Value.Same(store.Read(pair.Key))) throw new IOException("系统没有保存指针设置。");
                 }
-                if (written.Count > 0) store.Refresh();
+                if (written.Count > 0 || targets.Count > 0) store.Refresh();
                 store.Save(next);
                 return next;
             }

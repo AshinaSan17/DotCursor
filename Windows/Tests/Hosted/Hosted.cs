@@ -29,11 +29,11 @@ namespace DotCursor
             using (var context = visual.RenderOpen())
             {
                 context.DrawRectangle(window.Background, null, rect);
-                context.DrawRectangle(new VisualBrush(view), null, rect);
             }
             var image = new RenderTargetBitmap((int)Math.Ceiling(rect.Width * 2),
                 (int)Math.Ceiling(rect.Height * 2), 192, 192, PixelFormats.Pbgra32);
             image.Render(visual);
+            image.Render(view);
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(image));
             using (var output = File.Create("Windows/bin/Release/net48/Preview.png"))
