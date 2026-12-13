@@ -1,0 +1,17 @@
+name: Windows cursor checks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Check out the selected revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test WPF, cursor loading, application and restore
+        shell: pwsh
+        run: ./Windows/Tests/Hosted/check.ps1
