@@ -4,21 +4,32 @@
 
 <h1 align="center">DotCursor</h1>
 
-<p align="center">让一朵会眨眼的小白云，陪在 Mac 指针旁边。</p>
+<p align="center">让一朵会眨眼的小白云，陪在你的指针旁边。</p>
 <p align="center">
   <strong><a href="https://github.com/AshinaSan17/DotCursor/releases/latest/download/DotCursor-macOS-arm64.dmg">下载 Mac 安装包 ↓</a></strong>
   &nbsp; · &nbsp;
-  <a href="https://github.com/AshinaSan17/DotCursor/releases/latest">版本说明与校验值</a>
+  <strong><a href="https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.1/DotCursor-Windows11.zip">Windows 11 预览版 ↓</a></strong>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.1/DotCursor-Windows11-Cursors.zip">纯指针包 ↓</a>
   &nbsp; · &nbsp;
   <a href="Docs/English.md">English</a>
 </p>
-<p align="center">Apple 芯片 Mac &nbsp;·&nbsp; macOS 27.0 及以上 &nbsp;·&nbsp; 简体中文界面</p>
+<p align="center">Apple 芯片 Mac（macOS 27.0 及以上）&nbsp;·&nbsp; Windows 11 &nbsp;·&nbsp; 简体中文界面</p>
 
 <p align="center">
   <img src="Docs/seasons.gif" width="680" alt="春芽、夏花、秋叶、初雪和四款互动白云的动画预览">
 </p>
 
-## 安装
+## Windows 11 预览版
+
+**[应用版](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.1/DotCursor-Windows11.zip)** 支持预览、切换和恢复。解压整个 ZIP，打开 `DotCursor.exe`，先试「灵动」和「仅箭头」，点 **应用指针**。退出后仍然生效。按 **Ctrl+R** 恢复原来的指针，确认恢复后再删除应用及 `%LOCALAPPDATA%\DotCursor`。
+
+**[纯指针包](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.1/DotCursor-Windows11-Cursors.zip)** 无需运行程序。解压到固定目录，按 **Win+R** 输入 `main.cpl`，打开「指针」页。先另存原方案，再选「正常选择」→「浏览」→ `Arrows\breeze.ani` →「应用」。选回原方案即可恢复。
+
+> [!NOTE]
+> 应用版未签名。若 Windows 阻止运行，可以用纯指针包。已在 Windows Server 2025 上测试加载、切换和恢复，尚未在 Windows 11 真机上验证多屏缩放与动画观感。查看 [Windows 说明和构建步骤](Windows/README.md) 或 [版本说明与校验值](https://github.com/AshinaSan17/DotCursor/releases/tag/v2.1.0-win.1)。
+
+## macOS 安装
 
 1. 下载上方的 **DMG 安装包**。双击打开，把 **DotCursor** 拖到旁边的 **Applications（应用程序）**，再推出磁盘映像。
 2. 从「应用程序」打开 DotCursor。选一朵云，点「原尺寸」看看它在你的屏幕上有多大。
@@ -64,7 +75,7 @@ shasum -a 256 -c SHA256SUMS
 | 常用 | 普通箭头、链接、禁止、后台加载、帮助 |
 | 全套 | 常用五种，再加文本、十字、四向移动和四种缩放 |
 
-## 恢复与卸载
+## macOS 恢复与卸载
 
 在 DotCursor 中按 **⌘R** 或点「恢复系统指针」。确认恢复后退出，再把应用移到废纸篓。如果应用已经移除，可以先保存工作，注销并重新登录。
 
@@ -72,7 +83,7 @@ shasum -a 256 -c SHA256SUMS
 
 DotCursor 使用 macOS 非公开的指针接口。已在 Apple 芯片、macOS 27.2.1 上测试。系统更新后接口可能变化，某些应用也有自己的指针。系统彩虹球保持原样。
 
-## 从源码构建
+## 在 Mac 上从源码构建
 
 使用带 macOS 27 SDK 的 Xcode，在 Apple 芯片 Mac 上运行。构建脚本会根据 [绘制代码](Artwork/Render.swift) 和 [造型清单](Artwork/Choices.json) 生成图标、预览图和两种分辨率的指针。无需下载额外素材。
 
