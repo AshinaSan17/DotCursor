@@ -26,7 +26,11 @@ namespace DotCursor
         public static void Validate(string path)
         {
             IntPtr handle = LoadCursorFromFileW(path);
-            if (handle == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows 无法载入 " + Path.GetFileName(path));
+            if (handle == IntPtr.Zero)
+            {
+                int error = Marshal.GetLastWin32Error();
+                throw new Win32Exception(error, "Windows 无法载入 " + Path.GetFileName(path) + " (Win32 " + error + ")");
+            }
             DestroyCursor(handle);
         }
         public void Refresh()

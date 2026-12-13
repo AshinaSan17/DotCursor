@@ -1,5 +1,4 @@
 """Parse each generated CUR/ANI without invoking the Windows loader."""
-import math
 import struct
 import sys
 from pathlib import Path
@@ -24,7 +23,7 @@ def read_ani(b,n,total):
     assert b[:4]==b'RIFF' and b[8:12]==b'ACON' and len(b)==8+struct.unpack_from('<I',b,4)[0]
     data=dict(chunks(b[12:]))
     header=struct.unpack('<9I',data[b'anih'])
-    assert header[:7]==(36,n,n,0,0,32,1) and header[-1]==1
+    assert header[:7]==(36,n,n,0,0,0,0) and header[-1]==1
     ticks=struct.unpack('<%dI'%n,data[b'rate'])
     assert sum(ticks)==total and max(ticks)-min(ticks)<=1 and min(ticks)>0
     assert data[b'LIST'][:4]==b'fram'
@@ -35,11 +34,11 @@ def read_ani(b,n,total):
 def check(cur,s,base):
     assert struct.unpack_from('<HHH',cur)==(0,2,6)
     offset=102
-    for i,n in enumerate((96,80,64,48,40,32)):
+    for i,n in enumerate((32,40,48,64,80,96)):
         w,h,c,r,x,y,length,pos=struct.unpack_from('<4BHHII',cur,6+i*16)
         assert (w,h,c,r)==(n,n,0,0)
         assert abs(x-n*float(s.get('x')))<=.501 and abs(y-n*float(s.get('y')))<=.501
-        assert pos==offset and struct.unpack_from('<IIIHHI',cur,pos)==(40,n,2*n,1,32,0)
+        assert pos==offset and pos<65536 and struct.unpack_from('<IIIHHI',cur,pos)==(40,n,2*n,1,32,0)
         stride=((n+31)//32)*4
         assert length==40+n*n*4+stride*n
         start=pos+40

@@ -7,7 +7,9 @@ namespace DotCursor
     // RIFF ACON animation with complete multi-size CUR frames. No system API is called here.
     internal static class CursorEncoder
     {
-        public static readonly int[] Sizes = { 96, 80, 64, 48, 40, 32 };
+        // The Windows ANI loader rejects some multi-size frames with large image offsets.
+        // Smallest first keeps all six starting offsets below 64 KiB.
+        public static readonly int[] Sizes = { 32, 40, 48, 64, 80, 96 };
 
         public static byte[] Encode(Sprite sprite, byte[] data, bool still, bool edge)
         {
@@ -21,7 +23,7 @@ namespace DotCursor
                     Tag(w, "ACON");
                     Chunk(w, "anih", () =>
                     {
-                        foreach (int n in new[] { 36, count, count, 0, 0, 32, 1, sprite.Duration(0), 1 }) w.Write(n);
+                        foreach (int n in new[] { 36, count, count, 0, 0, 0, 0, sprite.Duration(0), 1 }) w.Write(n);
                     });
                     Chunk(w, "rate", () =>
                     {
