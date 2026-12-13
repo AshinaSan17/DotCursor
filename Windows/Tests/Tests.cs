@@ -76,8 +76,47 @@ namespace DotCursor
             Console.WriteLine("Passed restore, scope, concurrent customization, backup and rollback simulations.");
         }
 
+        private static void Languages()
+        {
+            var folder = Path.Combine(Path.GetTempPath(), "dotcursor-" + Guid.NewGuid().ToString("N"));
+            var path = Path.Combine(folder, "Language.txt");
+            try
+            {
+                Check(Lang.Resolve(LanguageChoice.System, "zh-Hans-CA") == LanguageChoice.Chinese, "system Chinese");
+                Check(Lang.Resolve(LanguageChoice.System, "en-US") == LanguageChoice.English, "system English");
+                Check(Lang.Resolve(LanguageChoice.System, "fr-CA") == LanguageChoice.English, "fallback");
+                Check(Lang.Resolve(LanguageChoice.Chinese, "en-GB") == LanguageChoice.Chinese, "manual choice");
+                var art = new Artwork();
+                foreach (var mode in new[] { LanguageChoice.English, LanguageChoice.Chinese, LanguageChoice.System })
+                {
+                    Lang.Select(mode, path);
+                    Lang.Select(LanguageChoice.System);
+                    Lang.Load(path);
+                    Check(Lang.Mode == mode, "language persisted");
+                    if (mode == LanguageChoice.System) continue;
+                    bool english = mode == LanguageChoice.English;
+                    foreach (var d in art.Designs)
+                    {
+                        Check((Lang.T(d.Title) != d.Title) == english && (Lang.T(d.Note) != d.Note) == english, d.Id);
+                        Check((Lang.T(d.Group) != d.Group) == english, d.Group);
+                    }
+                    Check(Artwork.Names.All(k => (Lang.T(k) != k) == english), "translated roles");
+                    Check(Lang.T("上次应用 · {0} / {1}", "A", "B") ==
+                        (english ? "Last applied · A / B" : "上次应用 · A / B"), "formatted text");
+                }
+                Check(!File.Exists(path), "system mode clears override");
+                Console.WriteLine("Passed language detection, persistence, 24 design names and notes, roles and formatting.");
+            }
+            finally
+            {
+                if (File.Exists(path)) File.Delete(path);
+                if (Directory.Exists(folder)) Directory.Delete(folder);
+            }
+        }
+
         public static void Main(string[] args)
         {
+            Languages();
             Simulate();
             var art = new Artwork();
             Check(art.Designs.Count == 24 && art.Designs.GroupBy(x => x.Group).Count() == 6, "designs");

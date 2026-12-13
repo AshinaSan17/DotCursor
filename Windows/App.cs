@@ -16,6 +16,7 @@ namespace DotCursor
                 using (var guard = new Mutex(true, @"Local\DotCursor.CloudPointer", out var first))
                 {
                     if (!first) return 2;
+                    if (!verify) Lang.Load(Lang.Preferences);
                     var app = new Application();
                     var art = new Artwork();
                     var window = new MainWindow(art, new WindowsStore(), verify);
@@ -33,7 +34,7 @@ namespace DotCursor
             catch (Exception e)
             {
                 if (verify) { Console.Error.WriteLine(e); return 1; }
-                MessageBox.Show("无法启动 DotCursor。\n" + e.Message, "DotCursor", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(Lang.T("无法启动 DotCursor。") + "\n" + e.Message, "DotCursor", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return 1;
             }
         }

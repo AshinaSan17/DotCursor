@@ -8,11 +8,13 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="System.Xaml" />
-    <Compile Include="../../MainWindow.cs;../../Artwork.cs;../../CursorEncoder.cs;../../Changes.cs;../../WindowsStore.cs" />
+    <Compile Include="../../Language.cs;../../MainWindow.cs;../../Artwork.cs;../../CursorEncoder.cs;../../Changes.cs;../../WindowsStore.cs" />
+    <EmbeddedResource Include="../../../Localization/en.json" LogicalName="en.json" />
     <EmbeddedResource Include="../../Assets/DotCursor.pack" LogicalName="DotCursor.pack" />
   </ItemGroup>
 </Project>

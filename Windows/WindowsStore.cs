@@ -29,7 +29,7 @@ namespace DotCursor
             if (handle == IntPtr.Zero)
             {
                 int error = Marshal.GetLastWin32Error();
-                throw new Win32Exception(error, "Windows 无法载入 " + Path.GetFileName(path) + " (Win32 " + error + ")");
+                throw new Win32Exception(error, Lang.T("Windows 无法载入 {0}（Win32 {1}）。", Path.GetFileName(path), error));
             }
             DestroyCursor(handle);
         }
@@ -37,17 +37,17 @@ namespace DotCursor
         {
             const uint SPI_SETCURSORS = 0x0057, SPIF_SENDCHANGE = 2;
             if (!SystemParametersInfoW(SPI_SETCURSORS, 0, IntPtr.Zero, SPIF_SENDCHANGE))
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows 未能重新载入指针。");
+                throw new Win32Exception(Marshal.GetLastWin32Error(), Lang.T("Windows 未能重新载入指针。"));
         }
 
         public Value Read(string role)
         {
             using (var key = Registry.CurrentUser.OpenSubKey(Key))
             {
-                if (key == null) throw new IOException("未找到当前用户的鼠标设置。");
+                if (key == null) throw new IOException(Lang.T("未找到当前用户的鼠标设置。"));
                 var raw = key.GetValue(role, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
                 if (raw == null) return new Value(0, "");
-                if (!(raw is string text)) throw new IOException("无法备份 " + role + " 的现有设置。");
+                if (!(raw is string text)) throw new IOException(Lang.T("无法备份 {0} 的现有设置。", role));
                 return new Value((int)key.GetValueKind(role), text);
             }
         }
@@ -56,7 +56,7 @@ namespace DotCursor
             if (!Artwork.Roles.Contains(role)) throw new InvalidOperationException();
             using (var key = Registry.CurrentUser.OpenSubKey(Key, true))
             {
-                if (key == null) throw new IOException("无法保存当前用户的鼠标设置。");
+                if (key == null) throw new IOException(Lang.T("无法保存当前用户的鼠标设置。"));
                 if (value.Kind == 0) key.DeleteValue(role, false);
                 else key.SetValue(role, value.Text, (RegistryValueKind)value.Kind);
             }
@@ -94,7 +94,7 @@ namespace DotCursor
                 try { File.WriteAllBytes(tmp, bytes); File.Move(tmp, file); }
                 finally { if (File.Exists(tmp)) File.Delete(tmp); }
             }
-            if (!File.ReadAllBytes(file).SequenceEqual(bytes)) throw new IOException("文件内容与素材不一致。");
+            if (!File.ReadAllBytes(file).SequenceEqual(bytes)) throw new IOException(Lang.T("文件内容与素材不一致。"));
             Validate(file);
             return file;
         }

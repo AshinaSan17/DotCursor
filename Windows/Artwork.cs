@@ -50,7 +50,7 @@ namespace DotCursor
                 XElement doc;
                 using (var input = pack.GetEntry("catalog.xml").Open()) doc = XElement.Load(input);
                 if ((int)doc.Attribute("side") != Sprite.Side || (int)doc.Attribute("version") != 1)
-                    throw new InvalidDataException("素材格式错误。");
+                    throw new InvalidDataException(Lang.T("素材格式错误。"));
                 Designs = doc.Elements("design").Select(x => new Design
                 {
                     Id = (string)x.Attribute("id"),
@@ -73,7 +73,7 @@ namespace DotCursor
                     byte[] bytes = Data(pack, s.Id + ".bgra");
                     if (s.Count < 1 || s.Count > 24 || bytes.Length != s.Count * Sprite.Bytes ||
                         s.X < 0 || s.X >= 1 || s.Y < 0 || s.Y >= 1 || (s.Count > 1 && s.Ticks < s.Count))
-                        throw new InvalidDataException("指针帧数据错误。");
+                        throw new InvalidDataException(Lang.T("指针帧数据错误。"));
                     frames.Add(s.Id, bytes);
                 }
             }

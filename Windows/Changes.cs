@@ -13,7 +13,7 @@ namespace DotCursor
         public readonly string Text;
         public Value(int kind, string text)
         {
-            if (kind < 0 || kind > 2 || text == null) throw new InvalidDataException("无法读取指针路径。");
+            if (kind < 0 || kind > 2 || text == null) throw new InvalidDataException(Lang.T("无法读取指针路径。"));
             Kind = kind; Text = text;
         }
         public bool Same(Value other) => Kind == other.Kind && Text == other.Text;
@@ -56,18 +56,18 @@ namespace DotCursor
                 Edge = (bool)doc.Attribute("edge")
             };
             if (doc.Name != "DotCursor" || (int)doc.Attribute("version") != 1 || state.Scope < 0 || state.Scope > 2)
-                throw new InvalidDataException("备份版本不匹配。");
+                throw new InvalidDataException(Lang.T("备份版本不匹配。"));
             foreach (var x in doc.Elements("entry"))
             {
                 var key = (string)x.Attribute("name");
-                if (!Artwork.Roles.Contains(key)) throw new InvalidDataException("备份中的指针名称无效。");
+                if (!Artwork.Roles.Contains(key)) throw new InvalidDataException(Lang.T("备份中的指针名称无效。"));
                 var record = new Record
                 {
                     Original = new Value((int)x.Attribute("kind"), (string)x.Element("original")),
                     Owned = x.Elements("owned").Select(e => e.Value).ToList()
                 };
                 if (record.Owned.Count == 0 || record.Owned.Any(string.IsNullOrWhiteSpace))
-                    throw new InvalidDataException("备份不完整。");
+                    throw new InvalidDataException(Lang.T("备份不完整。"));
                 state.Entries.Add(key, record);
             }
             return state;
@@ -120,10 +120,10 @@ namespace DotCursor
                 foreach (var pair in desired)
                 {
                     if (!before[pair.Key].Same(store.Read(pair.Key)))
-                        throw new IOException("系统指针已在其他地方更改，请重试。");
+                        throw new IOException(Lang.T("系统指针已在其他地方更改，请重试。"));
                     written.Push(pair.Key);
                     store.Write(pair.Key, pair.Value);
-                    if (!pair.Value.Same(store.Read(pair.Key))) throw new IOException("系统没有保存指针设置。");
+                    if (!pair.Value.Same(store.Read(pair.Key))) throw new IOException(Lang.T("系统没有保存指针设置。"));
                 }
                 if (written.Count > 0 || targets.Count > 0) store.Refresh();
                 store.Save(next);
@@ -143,7 +143,7 @@ namespace DotCursor
                 }
                 try { if (written.Count > 0) store.Refresh(); } catch { rollback = false; }
                 if (rollback) { try { store.Save(previous); } catch { rollback = false; } }
-                throw new IOException(error.Message + (rollback ? " 已撤回本次更改。" : " 已保留备份，请重试恢复。"), error);
+                throw new IOException(error.Message + (rollback ? Lang.T(" 已撤回本次更改。") : Lang.T(" 已保留备份，请重试恢复。")), error);
             }
         }
     }

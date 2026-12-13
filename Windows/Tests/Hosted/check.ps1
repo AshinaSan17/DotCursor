@@ -11,7 +11,7 @@ $log = Join-Path $env:RUNNER_TEMP 'dotcursor-check.log'
 $p = Start-Process -FilePath $exe -ArgumentList '--check' -Wait -PassThru -RedirectStandardError $log
 Get-Content $log
 if ($p.ExitCode -ne 0) { throw "App self-check failed ($($p.ExitCode))." }
-Write-Output 'Verified WPF layout and loaded 184 native cursor variants via user32.'
+Write-Output 'Verified English and Chinese WPF layouts, language changes, all preview frames and loaded 184 native cursor variants via user32.'
 dotnet build Windows/Tests/Hosted/Hosted.csproj -c Release
 if ($LASTEXITCODE) { throw 'Integration build failed.' }
 & .\Windows\Tests\Hosted\bin\Release\net48\Hosted.exe

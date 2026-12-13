@@ -6,7 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Hosted/**/*.cs" />
-    <Compile Include="../Artwork.cs;../CursorEncoder.cs;../Changes.cs" />
+    <Compile Include="../Language.cs;../Artwork.cs;../CursorEncoder.cs;../Changes.cs" />
+    <EmbeddedResource Include="../../Localization/en.json" LogicalName="en.json" />
     <EmbeddedResource Include="../Assets/DotCursor.pack" LogicalName="DotCursor.pack"/>
   </ItemGroup>
 </Project>

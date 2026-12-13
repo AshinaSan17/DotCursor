@@ -10,8 +10,8 @@
     <RootNamespace>DotCursor</RootNamespace>
     <AssemblyTitle>DotCursor</AssemblyTitle>
     <Product>DotCursor</Product>
-    <Description>DotCursor · 白云指针</Description>
-    <Version>2.1.0</Version>
+    <Description>DotCursor · Cloud pointers</Description>
+    <Version>2.1.0-win.2</Version>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets/DotCursor.ico</ApplicationIcon>
@@ -23,11 +23,13 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Runtime.Serialization" />
     <Reference Include="WindowsBase" />
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="System.Xaml" />
     <Compile Include="*.cs" />
+    <EmbeddedResource Include="../Localization/en.json" LogicalName="en.json" />
     <EmbeddedResource Include="Assets/DotCursor.pack" LogicalName="DotCursor.pack" />
   </ItemGroup>
 </Project>

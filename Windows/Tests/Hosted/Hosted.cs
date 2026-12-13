@@ -18,6 +18,7 @@ namespace DotCursor
         // Render only our own WPF visual tree. No screen or other windows are captured.
         private static void Preview(Artwork art, WindowsStore store)
         {
+            Lang.Select(LanguageChoice.English);
             var app = new Application();
             var window = new MainWindow(art, store, true);
             var view = (FrameworkElement)window.Content;
