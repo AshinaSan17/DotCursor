@@ -6,8 +6,8 @@
 <key>CFBundleDisplayName</key><string>DotCursor</string>
 <key>CFBundleIdentifier</key><string>local.dotcursor.app</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>2.0</string>
-<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>2.1</string>
+<key>CFBundleVersion</key><string>6</string>
 <key>CFBundleIconFile</key><string>DotCursor.icns</string>
 <key>CFBundleDevelopmentRegion</key><string>zh-Hans</string>
 <key>CFBundleLocalizations</key><array><string>zh-Hans</string><string>en</string></array>
@@ -16,5 +16,5 @@
 <key>NSHighResolutionCapable</key><true/>
 <key>NSSupportsAutomaticTermination</key><false/>
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
-<key>NSHumanReadableCopyright</key><string>DotCursor · 白云指针</string>
+<key>NSHumanReadableCopyright</key><string>DotCursor</string>
 </dict></plist>

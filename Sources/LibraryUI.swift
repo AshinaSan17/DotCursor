@@ -28,7 +28,7 @@ struct Film {
   var length: Double { seconds * Double(frames.count) }
   init() {}
   init(_ icon: Icon) throws {
-    guard let data = icon.reps.last else { throw PointerProblem("无法生成预览。") }
+    guard let data = icon.reps.last else { throw PointerProblem(tr("无法生成预览。")) }
     frames = framesOf(try decode(data), icon.frames)
     seconds = max(icon.delay, 1.0 / 60)
   }
@@ -36,6 +36,13 @@ struct Film {
 
 @MainActor final class Controls: ObservableObject {
   let engine: Engine
+  private let languageDefaults: UserDefaults?
+  @Published var language = L10n.choice {
+    didSet {
+      L10n.choice = language
+      if let languageDefaults { language.save(in: languageDefaults) }
+    }
+  }
   @Published var selected = Options(choice: "sky-breeze", scope: 2, edge: false)
   @Published var active: Options?
   @Published var tab = "灵动"
@@ -52,26 +59,27 @@ struct Film {
   var current: Choice {
     engine.library.choices.first(where: { $0.id == selected.choice }) ?? engine.library.choices[0]
   }
-  var roleTitle: String { roleLabels.first(where: { $0.0 == role })?.1 ?? "箭头" }
+  var roleTitle: String { tr(roleLabels.first(where: { $0.0 == role })?.1 ?? "箭头") }
   func canvasSize(_ id: String) -> CGFloat { CGFloat(engine.library.icons[id]?.w ?? 32) }
   var previewSize: CGFloat { canvasSize(selected.fileKey(for: role)) * (trueSize ? 1 : 3.87) }
   var roleCount: Int { [1, 5, 12][selected.scope] }
   var list: [Choice] { engine.library.choices.filter { $0.group == tab } }
   func title(_ k: String) -> String {
-    engine.library.choices.first(where: { $0.id == k })?.title ?? "白云"
+    tr(engine.library.choices.first(where: { $0.id == k })?.title ?? "白云")
   }
   var activeDescription: String {
-    guard let a = active else { return "系统指针" }
-    return "已应用 · " + title(a.choice) + " / " + scopes[a.scope]
+    guard let a = active else { return tr("系统指针") }
+    return tr("已应用 · {0} / {1}", title(a.choice), tr(scopes[a.scope]))
   }
-  init(_ db: Library) {
+  init(_ db: Library, defaults: UserDefaults? = .standard, testing: Bool = false) {
+    languageDefaults = defaults
     engine = Engine(library: db)
-    let original = engine.readActive()
+    let original = testing ? nil : engine.readActive()
     if let existing = original, (0...2).contains(existing.scope), db.icons[existing.choice] != nil {
       active = existing
       selected = existing
       tab = db.choices.first(where: { $0.id == existing.choice })?.group ?? "灵动"
-    } else if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+    } else if !testing && NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
       selected.still = true
     }
     for record in db.choices {
@@ -195,31 +203,31 @@ struct Stage: View {
             model.trueSize.toggle()
             model.refresh()
           } label: {
-            Text(model.trueSize ? "放大预览" : "原尺寸").font(.system(size: 11, weight: .medium))
+            Text(tr(model.trueSize ? "放大预览" : "原尺寸")).font(.system(size: 11, weight: .medium))
               .padding(.horizontal, 10).frame(height: 28)
               .background(.white.opacity(model.dark ? 0.14 : 0.66), in: Capsule())
-          }.buttonStyle(.plain).help("按系统默认比例查看指针，或放大观察细节")
+          }.buttonStyle(.plain).help(tr("按系统默认比例查看指针，或放大观察细节"))
           Button {
             model.dark.toggle()
           } label: {
             Image(systemName: model.dark ? "sun.max.fill" : "moon.fill")
               .font(.system(size: 14)).frame(width: 30, height: 30)
               .background(.white.opacity(model.dark ? 0.14 : 0.66), in: Circle())
-          }.buttonStyle(.plain).help(model.dark ? "切换到浅色背景" : "切换到深色背景").accessibilityLabel(
-            "切换预览背景")
+          }.buttonStyle(.plain).help(tr(model.dark ? "切换到浅色背景" : "切换到深色背景")).accessibilityLabel(
+            tr("切换预览背景"))
         }
         Spacer()
         HStack(spacing: 8) {
           Menu {
             ForEach(Array(roleLabels.prefix(model.roleCount)), id: \.0) { pair in
-              Button(pair.1) {
+              Button(tr(pair.1)) {
                 model.role = pair.0
                 model.refresh()
               }
             }
           } label: {
             HStack(spacing: 5) {
-              Text(roleLabels.first(where: { $0.0 == model.role })?.1 ?? "箭头")
+              Text(model.roleTitle)
               if model.roleCount > 1 {
                 Image(systemName: "chevron.up.chevron.down").font(
                   .system(size: 9, weight: .semibold))
@@ -232,7 +240,7 @@ struct Stage: View {
           Spacer()
           Text(
             model.preview.frames.count == 1
-              ? "静态" : String(format: "%.2f 秒循环", model.preview.length)
+              ? tr("静态") : tr("{0} 秒循环", String(format: "%.2f", model.preview.length))
           )
           .font(.system(size: 11, weight: .medium)).monospacedDigit().opacity(0.73)
         }
@@ -249,9 +257,9 @@ struct Presets: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack(alignment: .firstTextBaseline) {
-        Text("白云动效").font(.system(size: 16, weight: .semibold))
+        Text(tr("白云动效")).font(.system(size: 16, weight: .semibold))
         Spacer()
-        Text("\(categories.count) 个系列  ·  \(model.engine.library.choices.count) 款")
+        Text(tr("{0} 个系列  ·  {1} 款", categories.count, model.engine.library.choices.count))
           .font(.system(size: 12)).foregroundStyle(.secondary)
       }
       HStack(spacing: 4) {
@@ -265,25 +273,25 @@ struct Presets: View {
               model.change(first)
             }
           } label: {
-            Text(x).font(.system(size: 13, weight: on ? .semibold : .regular))
+            Text(tr(x)).lineLimit(1).minimumScaleFactor(0.88).font(.system(size: 13, weight: on ? .semibold : .regular))
               .foregroundStyle(on ? iris : inkColor)
               .frame(maxWidth: .infinity).frame(height: 29)
               .background(on ? Color.white : Color.clear, in: RoundedRectangle(cornerRadius: 8))
               .contentShape(Rectangle())
           }
           .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
-          .accessibilityLabel(x + "系列")
+          .accessibilityLabel(tr("{0}系列", tr(x)))
         }
       }.padding(3).background(
         Color(red: 0.898, green: 0.918, blue: 0.968), in: RoundedRectangle(cornerRadius: 11))
       HStack(spacing: 9) { ForEach(model.list) { c in cell(c) } }
-      Text(model.selected.still ? "已关闭动画，应用时保留每款的第一帧。" : model.current.note)
+      Text(tr(model.selected.still ? "已关闭动画，应用时保留每款的第一帧。" : model.current.note))
         .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
       Divider().padding(.vertical, 1)
       HStack {
-        Text("指针预览").font(.system(size: 14, weight: .semibold))
+        Text(tr("指针预览")).font(.system(size: 14, weight: .semibold))
         Spacer()
-        Text(model.roleCount == 12 ? "点选图标查看动作" : "灰色图标保留系统指针")
+        Text(tr(model.roleCount == 12 ? "点选图标查看动作" : "灰色图标保留系统指针"))
           .font(.system(size: 11)).foregroundStyle(.secondary)
       }
       LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 6), spacing: 7)
@@ -307,7 +315,7 @@ struct Presets: View {
           Image(decorative: img, scale: 1).resizable().interpolation(.high)
             .frame(width: size, height: size).frame(height: 36)
         }
-        Text(compactRoles[i]).font(.system(size: 11, weight: on ? .semibold : .regular))
+        Text(tr(compactRoles[i])).lineLimit(1).minimumScaleFactor(0.85).font(.system(size: 11, weight: on ? .semibold : .regular))
           .foregroundStyle(on ? iris : inkColor)
       }
       .frame(maxWidth: .infinity).frame(height: 64)
@@ -321,8 +329,8 @@ struct Presets: View {
     }.buttonStyle(.plain)
       .onHover { hover = $0 ? id + "-role" : "" }
       .disabled(i >= model.roleCount).opacity(i >= model.roleCount ? 0.36 : 1)
-      .accessibilityLabel("预览" + label).accessibilityAddTraits(on ? .isSelected : [])
-      .help(i >= model.roleCount ? "切换应用范围即可预览" + label : "预览" + label)
+      .accessibilityLabel(tr("预览{0}", tr(label))).accessibilityAddTraits(on ? .isSelected : [])
+      .help(tr(i >= model.roleCount ? "切换应用范围即可预览{0}" : "预览{0}", tr(label)))
   }
   func cell(_ c: Choice) -> some View {
     let on = model.selected.choice == c.id
@@ -340,7 +348,7 @@ struct Presets: View {
               width: iconSize, height: iconSize)
           }
         }.frame(height: 60).offset(x: 1, y: 1)
-        Text(c.title).font(.system(size: 13, weight: on ? .semibold : .regular))
+        Text(tr(c.title)).font(.system(size: 13, weight: on ? .semibold : .regular))
           .foregroundStyle(on ? iris : inkColor)
       }
       .frame(maxWidth: .infinity).frame(height: 97)
@@ -358,7 +366,7 @@ struct Presets: View {
       }
       .contentShape(shape)
     }.buttonStyle(.plain).onHover { hover = $0 ? c.id : "" }
-      .accessibilityLabel(c.title).accessibilityAddTraits(on ? .isSelected : []).help(c.note)
+      .accessibilityLabel(tr(c.title)).accessibilityAddTraits(on ? .isSelected : []).help(tr(c.note))
   }
 }
 struct Details: View {
@@ -369,20 +377,20 @@ struct Details: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       HStack {
-        Text("应用范围").font(.system(size: 14, weight: .semibold))
+        Text(tr("应用范围")).font(.system(size: 14, weight: .semibold))
         Spacer()
-        Text("\(model.roleCount) 种指针").foregroundStyle(.secondary).font(.system(size: 12))
+        Text(tr(model.roleCount == 1 ? "1 种指针" : "{0} 种指针", model.roleCount)).foregroundStyle(.secondary).font(.system(size: 12))
       }
-      Picker("应用范围", selection: $model.selected.scope) {
-        ForEach(scopes.indices, id: \.self) { i in Text(scopes[i]).tag(i) }
+      Picker(tr("应用范围"), selection: $model.selected.scope) {
+        ForEach(scopes.indices, id: \.self) { i in Text(tr(scopes[i])).tag(i) }
       }.pickerStyle(.segmented).labelsHidden()
-      Text(copy[model.selected.scope]).font(.system(size: 12)).foregroundStyle(.secondary)
+      Text(tr(copy[model.selected.scope])).font(.system(size: 12)).foregroundStyle(.secondary)
         .lineSpacing(2).frame(maxWidth: .infinity, minHeight: 37, alignment: .topLeading).fixedSize(
           horizontal: false, vertical: true)
       HStack(spacing: 15) {
-        Toggle("浅色描边", isOn: $model.selected.edge).help("提高深色背景上的可见度")
+        Toggle(tr("浅色描边"), isOn: $model.selected.edge).help(tr("提高深色背景上的可见度"))
         Spacer()
-        Toggle("关闭动画", isOn: $model.selected.still).help("全部指针仅显示第一帧")
+        Toggle(tr("关闭动画"), isOn: $model.selected.still).help(tr("全部指针仅显示第一帧"))
       }.toggleStyle(.switch).controlSize(.small).font(.system(size: 13))
     }
   }
@@ -403,11 +411,28 @@ struct MainView: View {
         Text(model.activeDescription).font(.system(size: 12, weight: .medium)).foregroundStyle(
           .secondary
         ).padding(.leading, -6)
+        Menu {
+          Picker(tr("语言"), selection: $model.language) {
+            ForEach(UILanguage.allCases, id: \.self) { language in
+              Text(language.name).tag(language)
+            }
+          }.pickerStyle(.inline).labelsHidden()
+        } label: {
+          HStack(spacing: 5) {
+            Image(systemName: "globe")
+            Text(L10n.effective.name)
+            Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
+          }.font(.system(size: 12, weight: .medium))
+            .padding(.horizontal, 11).frame(height: 28)
+            .background(.white.opacity(0.84), in: Capsule())
+        }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+          .accessibilityLabel(tr("语言")).accessibilityValue(L10n.effective.name)
+          .help("Language · 简体中文 / English")
         Button {
           model.showGuide = true
         } label: {
           Image(systemName: "questionmark.circle").font(.system(size: 17))
-        }.buttonStyle(.plain).help("关于 DotCursor 与使用说明")
+        }.buttonStyle(.plain).help(tr("关于 DotCursor 与使用说明"))
       }.padding(.bottom, 20)
       HStack(alignment: .top, spacing: 24) {
         VStack(spacing: 19) {
@@ -420,15 +445,15 @@ struct MainView: View {
       Divider().padding(.top, 18).padding(.bottom, 16)
       HStack(spacing: 12) {
         if model.busy { ProgressView().controlSize(.small) }
-        Text(model.update.isEmpty ? "重启或注销后，打开 DotCursor 重新应用。" : model.update)
+        Text(tr(model.update.isEmpty ? "重启或注销后，打开 DotCursor 重新应用。" : model.update))
           .font(.system(size: 12)).foregroundStyle(.secondary)
         Spacer()
-        Button("恢复系统指针") { model.setTheme(true) }
+        Button(tr("恢复系统指针")) { model.setTheme(true) }
           .keyboardShortcut("r", modifiers: .command).controlSize(.large)
         Button {
           model.setTheme(false)
         } label: {
-          Text("应用指针").frame(minWidth: 80)
+          Text(tr("应用指针")).frame(minWidth: 80)
         }.buttonStyle(.borderedProminent).tint(iris).controlSize(.large).keyboardShortcut(
           .defaultAction)
       }
@@ -449,10 +474,10 @@ struct MainView: View {
       .tint(iris)
       .sheet(isPresented: $model.showGuide) { Guide(model: model) }
       .alert(
-        "指针更改未完成",
+        tr("指针更改未完成"),
         isPresented: Binding(get: { !model.issue.isEmpty }, set: { _ in model.issue = "" })
       ) {
-        Button("好") { model.issue = "" }
+        Button(tr("好")) { model.issue = "" }
       } message: {
         Text(model.issue)
       }
@@ -468,7 +493,7 @@ struct Guide: View {
         if let logo { Image(nsImage: logo).resizable().frame(width: 33, height: 33) }
         Text("DotCursor").font(.system(size: 22, weight: .bold, design: .rounded))
         Spacer()
-        Text("白云指针  ·  2.0").font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
+        Text(tr("白云指针  ·  2.1")).font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
       }
       ZStack {
         Dots(dark: false)
@@ -485,22 +510,22 @@ struct Guide: View {
                   MotionView(film: film, scale: 58)
                 }
               }
-              Text(c.title).font(.system(size: 12, weight: .medium))
+              Text(tr(c.title)).font(.system(size: 12, weight: .medium))
             }.frame(maxWidth: .infinity)
           }
         }.padding(.horizontal, 12)
       }.clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous)).frame(height: 120)
       Group {
-        Text("先选一朵云，再点下方的指针图标看动作。点“原尺寸”可以按默认大小预览。确认喜欢后，点“应用指针”。")
-        Text("写字或画图时想保留系统指针，可以选“常用”。选“全套”还能看到文本、四向移动和缩放时的动作。")
-        Text("按 ⌘R 可恢复更换前的指针。关闭窗口后效果仍在，注销或重启后需要重新应用。")
-        Text("DotCursor 通过 macOS 非公开接口更换当前会话的指针，系统更新后可能失效。部分应用会显示自己的指针。")
+        Text(tr("先选一朵云，再点下方的指针图标看动作。点“原尺寸”可以按默认大小预览。确认喜欢后，点“应用指针”。"))
+        Text(tr("写字或画图时想保留系统指针，可以选“常用”。选“全套”还能看到文本、四向移动和缩放时的动作。"))
+        Text(tr("按 ⌘R 可恢复更换前的指针。关闭窗口后效果仍在，注销或重启后需要重新应用。"))
+        Text(tr("DotCursor 通过 macOS 非公开接口更换当前会话的指针，系统更新后可能失效。部分应用会显示自己的指针。"))
       }.font(.system(size: 13)).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
       HStack {
-        Text("无需常驻后台").font(.system(size: 12)).foregroundStyle(.secondary)
+        Text(tr("无需常驻后台")).font(.system(size: 12)).foregroundStyle(.secondary)
         Spacer()
-        Button("完成") { dismiss() }.keyboardShortcut(.defaultAction).controlSize(.large)
+        Button(tr("完成")) { dismiss() }.keyboardShortcut(.defaultAction).controlSize(.large)
       }
-    }.frame(width: 408).padding(24).tint(iris).preferredColorScheme(.light)
+    }.frame(width: 448).padding(24).tint(iris).preferredColorScheme(.light)
   }
 }

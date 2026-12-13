@@ -10,6 +10,22 @@ import Foundation
     let root = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
     let raw = try Data(contentsOf: root.appendingPathComponent("Library.plist"))
     let library = try PropertyListDecoder().decode(Library.self, from: raw)
+    try L10n.load(root)
+    try ensure(UILanguage.system.resolved(for: "zh-Hans-CA") == .chinese, "Chinese locale")
+    try ensure(UILanguage.system.resolved(for: "en-US") == .english, "English locale")
+    try ensure(UILanguage.system.resolved(for: "fr-CA") == .english, "Fallback locale")
+    try ensure(UILanguage.chinese.resolved(for: "en-GB") == .chinese, "Manual override")
+    L10n.choice = .english
+    for item in library.choices {
+      for text in [item.title, item.note, item.group] {
+        try ensure(tr(text) != text && !tr(text).isEmpty, "Missing translation for " + item.id)
+      }
+    }
+    try ensure(tr("已应用 · {0} / {1}", "A", "B") == "Active · A / B", "Translated format")
+    L10n.choice = .chinese
+    try ensure(tr("已应用 · {0} / {1}", "A", "B") == "已应用 · A / B", "Chinese format")
+    L10n.choice = .system
+    print("Passed macOS language resolution, catalog and message format checks.")
     let groups = Dictionary(grouping: library.choices, by: { $0.group })
     try ensure(groups.count == 6 && groups.values.allSatisfy { $0.count == 4 }, "Group sizes")
     try ensure(Set(library.choices.map { $0.id }).count == 24, "Duplicate choices")

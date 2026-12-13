@@ -18,12 +18,13 @@ xcrun swiftc "${flags[@]}" Artwork/Render.swift -o "$tmp/render"
 "$tmp/render" "$tmp"
 iconutil -c icns "$tmp/DotCursor.iconset" -o "$tmp/Resources/DotCursor.icns"
 mv "$tmp/Resources" "$app/Contents/Resources"
+cp Localization/en.json "$app/Contents/Resources/"
 plutil -lint Sources/Info.plist
 cp Sources/Info.plist "$app/Contents/"
 echo "Compiling SwiftUI application"
 xcrun swiftc "${flags[@]}" -import-objc-header Sources/Core.h \
   -framework Cocoa -framework ApplicationServices \
-  Sources/Engine.swift Sources/Commands.swift Sources/LibraryUI.swift Sources/Main.swift \
+  Sources/Language.swift Sources/Engine.swift Sources/Commands.swift Sources/LibraryUI.swift Sources/Main.swift \
   -o "$app/Contents/MacOS/DotCursor"
 codesign --force --sign - --timestamp=none "$app"
 codesign --verify --strict "$app"

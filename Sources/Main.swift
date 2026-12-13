@@ -9,8 +9,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
   @StateObject private var model: Controls
   init() {
-    if commandLine(CommandLine.arguments.dropFirst().first ?? "") { exit(0) }
     do {
+      L10n.choice = UILanguage.preference(in: .standard)
+      if let resources = Bundle.main.resourceURL { try L10n.load(resources) }
+      if commandLine(CommandLine.arguments.dropFirst().first ?? "") { exit(0) }
       let db = try Library.load()
       _model = StateObject(wrappedValue: Controls(db))
     } catch {

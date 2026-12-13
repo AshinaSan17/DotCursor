@@ -12,15 +12,15 @@ func decode(_ data: Data) throws -> CGImage {
   guard let source = CGImageSourceCreateWithData(data as CFData, nil),
     let image = CGImageSourceCreateImageAtIndex(
       source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
-  else { throw PointerProblem("无法读取指针图像。") }
+  else { throw PointerProblem(tr("无法读取指针图像。")) }
   return image
 }
 func png(_ image: CGImage) throws -> Data {
   let bytes = NSMutableData()
   guard let d = CGImageDestinationCreateWithData(bytes, "public.png" as CFString, 1, nil)
-  else { throw PointerProblem("无法保存原始指针。") }
+  else { throw PointerProblem(tr("无法保存原始指针。")) }
   CGImageDestinationAddImage(d, image, nil)
-  try ensure(CGImageDestinationFinalize(d), "原始指针编码失败。")
+  try ensure(CGImageDestinationFinalize(d), tr("原始指针编码失败。"))
   return bytes as Data
 }
 let rgb = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -31,7 +31,7 @@ func bitmap(_ source: CGImage) throws -> CGContext {
     let b = CGContext(
       data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: rgb,
       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-  else { throw PointerProblem("无法处理指针像素。") }
+  else { throw PointerProblem(tr("无法处理指针像素。")) }
   b.setBlendMode(.copy)
   b.draw(source, in: CGRect(x: 0, y: 0, width: w, height: h))
   return b
@@ -43,7 +43,7 @@ func edged(_ image: CGImage, _ frames: Int) throws -> CGImage {
   let h = image.height
   let side = h / frames
   guard let bytes = ctx.data?.assumingMemoryBound(to: UInt8.self) else {
-    throw PointerProblem("无法读取指针像素。")
+    throw PointerProblem(tr("无法读取指针像素。"))
   }
   let a = (0..<(w * h)).map { Int(bytes[4 * $0 + 3]) }
   let opacity = w > 32 ? 178 : 116
@@ -62,7 +62,7 @@ func edged(_ image: CGImage, _ frames: Int) throws -> CGImage {
       }
     }
   }
-  guard let result = ctx.makeImage() else { throw PointerProblem("无法生成浅色描边。") }
+  guard let result = ctx.makeImage() else { throw PointerProblem(tr("无法生成浅色描边。")) }
   return result
 }
 struct Icon: Codable {
@@ -93,11 +93,11 @@ struct Icon: Codable {
     try ensure(
       (1...24).contains(frames) && (1...6).contains(reps.count) && w > 0 && w <= 128 && h > 0
         && h <= 128 && x >= 0 && x < min(w, 32) && y >= 0 && y < min(h, 32) && delay >= 0
-        && delay <= 5 && (frames == 1 || delay > 0), "无法安全写回这个指针的格式。")
+        && delay <= 5 && (frames == 1 || delay > 0), tr("无法安全写回这个指针的格式。"))
     for rep in try cg() {
       try ensure(
         rep.height % frames == 0 && rep.width <= 1024 && rep.height <= 16384
-          && abs(Double(rep.width) * h - Double(rep.height / frames) * w) < 0.01, "指针比例不符。")
+          && abs(Double(rep.width) * h - Double(rep.height / frames) * w) < 0.01, tr("指针比例不符。"))
     }
   }
   static func read(_ key: String, fallback: Bool = true) throws -> Icon {
@@ -110,7 +110,7 @@ struct Icon: Codable {
       ? Int32(key.split(separator: ".").last ?? "") ?? -1 : -1
     guard let images = dcImages(key, num, &size, &point, &count, &delay) as? [CGImage],
       !images.isEmpty
-    else { throw PointerProblem("无法读取 \(key)。") }
+    else { throw PointerProblem(tr("无法读取 {0}。", key)) }
     return Icon(
       w: size.width, h: size.height, x: point.x, y: point.y, frames: Int(count), delay: delay,
       reps: try images.map(png))
@@ -118,7 +118,7 @@ struct Icon: Codable {
   func write(_ key: String, global: Bool) throws {
     try validate()
     let code = dcSubmit(key, global, size, hot, UInt(frames), delay, try cg())
-    try ensure(code == 0, "系统没有接受 \(key)（错误 \(code)）。")
+    try ensure(code == 0, tr("系统没有接受 {0}（错误 {1}）。", key, code))
   }
   func signature() throws -> String {
     var hash = SHA256()
@@ -127,7 +127,7 @@ struct Icon: Codable {
     hash.update(data: Data(meta.utf8))
     for image in try cg() {
       let ctx = try bitmap(image)
-      guard let bytes = ctx.data else { throw PointerProblem("无法验证图像。") }
+      guard let bytes = ctx.data else { throw PointerProblem(tr("无法验证图像。")) }
       hash.update(data: Data("\(image.width)x\(image.height)".utf8))
       hash.update(data: Data(bytes: bytes, count: ctx.bytesPerRow * ctx.height))
     }
@@ -137,7 +137,7 @@ struct Icon: Codable {
     let key = "local.dotcursor.preflight"
     try write(key, global: false)
     let back = try Icon.read(key, fallback: false)
-    try ensure(try signature() == back.signature(), "本机无法完整保留指针像素或定位点。")
+    try ensure(try signature() == back.signature(), tr("本机无法完整保留指针像素或定位点。"))
   }
 }
 struct Choice: Codable, Identifiable {
@@ -149,7 +149,7 @@ struct Library: Codable {
   let icons: [String: Icon]
   static func load() throws -> Library {
     guard let url = Bundle.main.url(forResource: "Library", withExtension: "plist") else {
-      throw PointerProblem("未找到内置指针。")
+      throw PointerProblem(tr("未找到内置指针。"))
     }
     return try PropertyListDecoder().decode(Library.self, from: Data(contentsOf: url))
   }
@@ -203,7 +203,7 @@ struct Engine {
     guard FileManager.default.fileExists(atPath: file.path) else { return nil }
     let log = try PropertyListDecoder().decode(ChangeSet.self, from: Data(contentsOf: file))
     guard !session.isEmpty, session == log.session else { return nil }
-    try ensure(Set(log.originals.keys).isSubset(of: Set(names)), "备份内容与本版本不匹配。")
+    try ensure(Set(log.originals.keys).isSubset(of: Set(names)), tr("备份内容与本版本不匹配。"))
     return log
   }
   func store(_ value: ChangeSet) throws {
@@ -214,7 +214,7 @@ struct Engine {
     let serializer = PropertyListEncoder()
     serializer.outputFormat = .binary
     try serializer.encode(value).write(to: file, options: .atomic)
-    try ensure(try saved()?.originals.count == value.originals.count, "未能核对恢复文件。")
+    try ensure(try saved()?.originals.count == value.originals.count, tr("未能核对恢复文件。"))
   }
   func readActive() -> Options? {
     guard let log = try? saved(), let o = log.active,
@@ -228,11 +228,11 @@ struct Engine {
     var cache = [String: Icon]()
     try ensure(
       (0...2).contains(options.scope)
-        && library.choices.contains(where: { $0.id == options.choice }), "请重新选择指针。")
+        && library.choices.contains(where: { $0.id == options.choice }), tr("请重新选择指针。"))
     for (short, role, minScope) in mappings where options.scope >= minScope {
       let asset = options.fileKey(for: role)
       if cache[asset] == nil {
-        guard let ic = library.icons[asset] else { throw PointerProblem("缺少 \(role) 素材。") }
+        guard let ic = library.icons[asset] else { throw PointerProblem(tr("缺少 {0} 素材。", role)) }
         let icon = try ic.ready(edge: options.edge, still: options.still)
         try icon.checkLocally()
         cache[asset] = icon
@@ -242,7 +242,7 @@ struct Engine {
     return list
   }
   func apply(_ options: Options?) throws -> Int {
-    try ensure(dcAvailable() && !session.isEmpty, "请在已登录的 Mac 桌面打开应用。当前系统的指针接口不可用。")
+    try ensure(dcAvailable() && !session.isEmpty, tr("请在已登录的 Mac 桌面打开应用。当前系统的指针接口不可用。"))
     let prev = try saved()
     if options == nil && prev == nil { return 0 }
     let plan = try options.map(targets) ?? [:]
@@ -287,7 +287,7 @@ struct Engine {
       if !pending.isEmpty { dcRefresh() }
       for key in pending {
         let verify = try Icon.read(key, fallback: false).signature()
-        try ensure(verify == expecting[key], "未能验证 \(key) 的图像和点击位置。")
+        try ensure(verify == expecting[key], tr("未能验证 {0} 的图像和点击位置。", key))
       }
       try store(next)
     } catch {
@@ -303,13 +303,13 @@ struct Engine {
         } catch { failed = true }
       }
       dcRefresh()
-      if failed { throw PointerProblem(problem + " 请点“恢复系统指针”，或在保存工作后注销并重新登录。") }
+      if failed { throw PointerProblem(problem + tr(" 请点“恢复系统指针”，或在保存工作后注销并重新登录。")) }
       if let prev {
         try? store(prev)
       } else {
         try? store(ChangeSet(session: session, originals: [:], fingerprint: [:], active: nil))
       }
-      throw PointerProblem(problem + " 已撤回本次更改。")
+      throw PointerProblem(problem + tr(" 已撤回本次更改。"))
     }
     return options == nil ? pending.count : plan.count
   }
