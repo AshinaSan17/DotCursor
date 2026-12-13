@@ -1,6 +1,9 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace DotCursor
 {
@@ -12,6 +15,33 @@ namespace DotCursor
             if (!ok) throw new InvalidDataException(name);
         }
 
+        // Render only our own WPF visual tree. No screen or other windows are captured.
+        private static void Preview(Artwork art, WindowsStore store)
+        {
+            var app = new Application();
+            var window = new MainWindow(art, store, true);
+            var view = (FrameworkElement)window.Content;
+            view.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var rect = new Rect(view.DesiredSize);
+            view.Arrange(rect);
+            view.UpdateLayout();
+            var visual = new DrawingVisual();
+            using (var context = visual.RenderOpen())
+            {
+                context.DrawRectangle(window.Background, null, rect);
+                context.DrawRectangle(new VisualBrush(view), null, rect);
+            }
+            var image = new RenderTargetBitmap((int)Math.Ceiling(rect.Width * 2),
+                (int)Math.Ceiling(rect.Height * 2), 192, 192, PixelFormats.Pbgra32);
+            image.Render(visual);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(image));
+            using (var output = File.Create("Windows/bin/Release/net48/Preview.png"))
+                encoder.Save(output);
+            app.Shutdown();
+        }
+
+        [STAThread]
         public static void Main()
         {
             Require(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true"
@@ -21,6 +51,7 @@ namespace DotCursor
             var store = new WindowsStore();
             Require(store.Load().Entries.Count == 0, "Expected a fresh user profile.");
             var art = new Artwork();
+            Preview(art, store);
             var before = Artwork.Roles.Concat(new[] { "Wait", "NWPen", "UpArrow" })
                 .ToDictionary(role => role, store.Read);
             try
