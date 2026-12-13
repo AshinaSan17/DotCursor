@@ -9,3 +9,7 @@ Before.plist
 .env
 *.p12
 *.mobileprovision
+
+Windows/**/bin/
+Windows/**/obj/
+Windows/.vs/
