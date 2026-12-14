@@ -2,11 +2,17 @@
 
 A little animated white cloud floats beside your pointer. Choose from 24 designs and up to 12 cursor types. Both apps support English and Simplified Chinese.
 
-**[Mac DMG](https://github.com/AshinaSan17/DotCursor/releases/latest/download/DotCursor-macOS-arm64.dmg)** · **[Windows 11 preview](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.2/DotCursor-Windows11.zip)** · [Mac release notes and checksum](https://github.com/AshinaSan17/DotCursor/releases/latest) · [简体中文](../README.md)
+**[Mac DMG](https://github.com/AshinaSan17/DotCursor/releases/latest/download/DotCursor-macOS-arm64.dmg)** · **[Windows 11 preview](https://github.com/AshinaSan17/DotCursor/releases/download/v2.2.0-win.1/DotCursor-Windows11.zip)** · [Mac release notes and checksum](https://github.com/AshinaSan17/DotCursor/releases/latest) · [简体中文](../README.md)
 
 The Mac app requires Apple silicon and macOS 27.0 or later. Tested on macOS 27.2.1.
 
 ![Four seasonal designs and four expressions](seasons.gif)
+
+## Switching pointers
+
+Choose **Full set** and apply the pointers to keep Dot the same size as you move from an arrow into a text field. Dot looks across an imaginary line of text and blinks on the return. At a window edge, Dot follows the resize direction. Each role has its own preview and description. The animations loop independently of keystrokes and screen content.
+
+After upgrading, click **Apply pointers** again to load the new images. Apps that draw their own cursors may look different. In the standalone Windows pack, `Gentle` replaces `Small` and uses the same scale as `Roles` with softer, slower motion.
 
 ## Change the language
 
@@ -18,11 +24,11 @@ The interface language is independent of your cursor settings. Switching it leav
 
 ![DotCursor for Windows with the Breeze collection in English](windows-en.png)
 
-Extract the entire [app ZIP](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.2/DotCursor-Windows11.zip) and open `DotCursor.exe`. Try **Breeze** and **Arrow only** first. Click **Apply pointers** to apply. The app can close after applying. Press **Ctrl+R** in DotCursor to restore the previous cursors before deleting the app and `%LOCALAPPDATA%\DotCursor`. Keep this folder while the cursors are active.
+Extract the entire [app ZIP](https://github.com/AshinaSan17/DotCursor/releases/download/v2.2.0-win.1/DotCursor-Windows11.zip) and open `DotCursor.exe`. Try **Breeze** and **Arrow only** first. Click **Apply pointers** to apply. The app can close after applying. Press **Ctrl+R** in DotCursor to restore the previous cursors before deleting the app and `%LOCALAPPDATA%\DotCursor`. Keep this folder while the cursors are active.
 
-The app is unsigned. To use the [standalone cursors](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.2/DotCursor-Windows11-Cursors.zip) without running an executable, extract to a permanent directory. Press **Win+R** and enter `main.cpl`. In **Pointers**, save your current scheme, then choose **Normal Select → Browse → Arrows\breeze.ani → Apply**. Select your previous scheme to undo.
+The app is unsigned. To use the [standalone cursors](https://github.com/AshinaSan17/DotCursor/releases/download/v2.2.0-win.1/DotCursor-Windows11-Cursors.zip) without running an executable, extract to a permanent directory. Press **Win+R** and enter `main.cpl`. In **Pointers**, save your current scheme, then choose **Normal Select → Browse → Arrows\breeze.ani → Apply**. Select your previous scheme to undo.
 
-Loading, applying and restoring were tested on a Windows Server 2025 VM. Visual behavior on physical Windows 11 displays is unverified. See [release notes and checksums](https://github.com/AshinaSan17/DotCursor/releases/tag/v2.1.0-win.2). To build, run `dotnet build Windows/DotCursor.csproj -c Release` with the .NET SDK. The app targets .NET Framework 4.8.
+Loading, applying and restoring were tested on a Windows Server 2025 VM. Visual behavior on physical Windows 11 displays is unverified. See [release notes and checksums](https://github.com/AshinaSan17/DotCursor/releases/tag/v2.2.0-win.1). To build, run `dotnet build Windows/DotCursor.csproj -c Release` with the .NET SDK. The app targets .NET Framework 4.8.
 
 ## Install on macOS
 

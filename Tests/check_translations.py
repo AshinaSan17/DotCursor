@@ -5,7 +5,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 en = json.loads((root / 'Localization/en.json').read_bytes())
-phrases = set()
+phrases = set(json.loads((root / 'Artwork/RoleNotes.json').read_bytes()).values())
 for folder, suffix in (('Sources', 'swift'), ('Windows', 'cs')):
     for source in (root / folder).glob('*.' + suffix):
         phrases.update(re.findall(r'"([^"\n]*[\u4e00-\u9fff][^"\n]*)"', source.read_text(encoding='utf-8')))

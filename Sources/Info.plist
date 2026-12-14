@@ -6,8 +6,8 @@
 <key>CFBundleDisplayName</key><string>DotCursor</string>
 <key>CFBundleIdentifier</key><string>local.dotcursor.app</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>2.1</string>
-<key>CFBundleVersion</key><string>6</string>
+<key>CFBundleShortVersionString</key><string>2.2</string>
+<key>CFBundleVersion</key><string>7</string>
 <key>CFBundleIconFile</key><string>DotCursor.icns</string>
 <key>CFBundleDevelopmentRegion</key><string>zh-Hans</string>
 <key>CFBundleLocalizations</key><array><string>zh-Hans</string><string>en</string></array>

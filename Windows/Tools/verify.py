@@ -31,6 +31,21 @@ def read_ani(b,n,total):
     assert len(frames)==n
     return frames
 
+def cloud_area(alphas, n):
+    # DIB scanlines start at the bottom. Ignore the mark at the top left.
+    center=(n-1-n*2//3)*n+n*2//3
+    assert alphas[center]>=192
+    seen={center}
+    pending=[center]
+    while pending:
+        p=pending.pop()
+        assert 0 < p % n < n-1 and 0 < p // n < n-1, 'clipped cloud'
+        for q in (p-1,p+1,p-n,p+n):
+            if alphas[q]>=192 and q not in seen:
+                seen.add(q)
+                pending.append(q)
+    return len(seen)/(n*n)
+
 def check(cur,s,base):
     assert struct.unpack_from('<HHH',cur)==(0,2,6)
     offset=102
@@ -45,6 +60,10 @@ def check(cur,s,base):
         bits=cur[start:start+n*n*4]
         alphas=bits[3::4]
         assert min(alphas)==0 and max(alphas)==255
+        area=cloud_area(alphas,n)
+        # Allow for antialiasing at low resolutions and seasonal ornaments.
+        seasonal=s.get('id') in ('sky-sprout','sky-bloom','sky-maple','sky-frost')
+        assert .19 <= area <= (.249 if seasonal else .232), (s.get('id'), n, area)
         mask=cur[start+n*n*4:pos+length]
         for row in range(n):
             expected=sum((1<<(stride*8-1-x)) for x,a in enumerate(alphas[row*n:row*n+n]) if a==0)
@@ -73,4 +92,4 @@ for line in lines:
     for frame in frames:
         check(frame,s,still)
         total+=6
-print('Verified',total,'cursor images, all sizes, frame delays, click positions and AND masks.')
+print('Verified',total,'cursor images, cloud areas at all sizes, frame delays, click positions and AND masks.')

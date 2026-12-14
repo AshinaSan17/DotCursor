@@ -277,7 +277,8 @@ namespace DotCursor
             ((TextBlock)sizeButton.Content).Text = T(actual ? "放大预览" : "原尺寸");
             name.Text = T(role == 0 ? choice.Title : Artwork.Names[role]);
             cycle.Text = count == 1 ? T("静态") : T("{0} 秒循环", (sprite.Ticks / 60.0).ToString("0.00"));
-            note.Text = T(still.IsChecked == true ? "已关闭动画，所有选中的指针均显示为静态。" : choice.Note);
+            string motion = role == 0 ? choice.Note : art.RoleNotes[Artwork.Roles[role]];
+            note.Text = T(still.IsChecked == true ? "已关闭动画，所有选中的指针均显示为静态。" : motion);
             ShowFrame(); if (count > 1) timer.Start();
         }
         private void AdvanceFrame()
@@ -345,6 +346,13 @@ namespace DotCursor
                 if (Lang.Mode != mode || T("应用指针") != (mode == LanguageChoice.English ? "Apply pointers" : "应用指针"))
                     throw new InvalidDataException("The language menu did not switch the interface.");
                 VerifyDesigns();
+                for (role = 1; role < Artwork.Roles.Length; role++)
+                {
+                    RefreshPreview();
+                    string motion = art.RoleNotes[Artwork.Roles[role]];
+                    if (film.Count != 24 || note.Text != T(motion) || (InEnglish && note.Text == motion))
+                        throw new InvalidDataException("Missing role preview: " + Artwork.Roles[role]);
+                }
                 var previous = choice;
                 role = 6; dark = true; actual = true; edge.IsChecked = true; still.IsChecked = true;
                 SelectLanguage(LanguageChoice.System);

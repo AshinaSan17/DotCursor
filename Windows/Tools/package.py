@@ -57,7 +57,7 @@ def package(cursors, output, build):
     guide += '\nArrows  ·  正常选择\n'
     for name, label in names.items():
         guide += f'  {name:12s}  {label}\n'
-    guide += '\nRoles 和 Small  ·  其他指针\n'
+    guide += '\nRoles 和 Gentle  ·  其他指针\n'
     for name, label in ROLES.items():
         guide += f'  {name:12s}  {label}\n'
     manual = {'先读我.txt': text_file(guide), 'Index.tsv': (cursors / 'Index.tsv').read_bytes()}
@@ -66,11 +66,11 @@ def package(cursors, output, build):
     english += '\nArrows  ·  Normal Select\n'
     for name, label in names.items():
         english += f'  {name:12s}  {en[label]}\n'
-    english += '\nRoles and Small  ·  Other pointers\n'
+    english += '\nRoles and Gentle  ·  Other pointers\n'
     for name, label in ROLE_NAMES.items():
         english += f'  {name:12s}  {label}\n'
     manual['ReadMe.txt'] = text_file(english)
-    for folder, stems in [('Arrows', names), ('Roles', ROLES), ('Small', ROLES)]:
+    for folder, stems in [('Arrows', names), ('Roles', ROLES), ('Gentle', ROLES)]:
         for stem in stems:
             for ext in (['cur'] if stem == 'still' else ['cur', 'ani']):
                 relative = f'{folder}/{stem}.{ext}'

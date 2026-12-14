@@ -11,7 +11,8 @@ Try Breeze
 4. Select Normal Select, click Browse and choose Arrows\breeze.ani.
 5. Click Apply. You can change other pointers using the list below.
 
-Roles has larger clouds and Small has smaller ones. Leave Text Select unchanged
+Roles and Gentle use the same cloud size. Gentle moves more slowly.
+Leave Text Select unchanged
 if you want to keep your original text cursor. Working in Background and Busy
 are different pointers. The pack leaves Busy unchanged.
 

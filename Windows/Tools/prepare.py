@@ -13,6 +13,9 @@ with tempfile.TemporaryDirectory(dir=root/'.build') as tmp:
     catalog=ET.Element('catalog',version='1',side='128')
     for c in json.loads((root/'Artwork/Choices.json').read_bytes()):
         ET.SubElement(catalog,'design', {k:str(v) for k,v in c.items()})
+    notes=json.loads((root/'Artwork/RoleNotes.json').read_bytes())
+    for name, note in notes.items():
+        ET.SubElement(catalog,'role',id=name,note=note)
     for s in spec:
         ET.SubElement(catalog,'sprite',{k:str(v) for k,v in s.items()})
     ET.indent(catalog)

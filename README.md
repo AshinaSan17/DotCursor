@@ -8,9 +8,9 @@
 <p align="center">
   <strong><a href="https://github.com/AshinaSan17/DotCursor/releases/latest/download/DotCursor-macOS-arm64.dmg">下载 Mac 安装包 ↓</a></strong>
   &nbsp; · &nbsp;
-  <strong><a href="https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.2/DotCursor-Windows11.zip">Windows 11 预览版 ↓</a></strong>
+  <strong><a href="https://github.com/AshinaSan17/DotCursor/releases/download/v2.2.0-win.1/DotCursor-Windows11.zip">Windows 11 预览版 ↓</a></strong>
   &nbsp; · &nbsp;
-  <a href="https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.2/DotCursor-Windows11-Cursors.zip">纯指针包 ↓</a>
+  <a href="https://github.com/AshinaSan17/DotCursor/releases/download/v2.2.0-win.1/DotCursor-Windows11-Cursors.zip">纯指针包 ↓</a>
   &nbsp; · &nbsp;
   <a href="Docs/English.md">English</a>
 </p>
@@ -20,6 +20,12 @@
   <img src="Docs/seasons.gif" width="680" alt="春芽、夏花、秋叶、初雪和四款互动白云的动画预览">
 </p>
 
+## 切换指针时，云朵保持同样大小
+
+选择 **全套** 并点 **应用指针**。在文本框里，Dot 的眼睛从左往右扫过，换行时眨一下。移到窗口边缘，它会沿缩放方向轻摆。点预览里的任一图标，就能看到那种指针的动作和说明。动画按固定节奏循环，不读取文字、按键或屏幕内容。
+
+已安装旧版的用户，请用新版再点一次 **应用指针**，让系统加载更新后的图像。应用自己绘制的指针可能不受系统主题影响。
+
 ## 语言 / Language
 
 点击右上角的语言菜单，选择 **跟随系统、简体中文或 English**。立即生效，下次打开仍会记住。跟随系统时，中文系统显示简体中文，其他语言显示英文。切换语言会保留你当前选中的指针和动画设置。
@@ -28,12 +34,12 @@
 
 ## Windows 11 预览版
 
-**[应用版](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.2/DotCursor-Windows11.zip)** 支持预览、切换和恢复。解压整个 ZIP，打开 `DotCursor.exe`，先试「灵动」和「仅箭头」，点 **应用指针**。退出后仍然生效。按 **Ctrl+R** 恢复原来的指针，确认恢复后再删除应用及 `%LOCALAPPDATA%\DotCursor`。
+**[应用版](https://github.com/AshinaSan17/DotCursor/releases/download/v2.2.0-win.1/DotCursor-Windows11.zip)** 支持预览、切换和恢复。解压整个 ZIP，打开 `DotCursor.exe`，先试「灵动」和「仅箭头」，点 **应用指针**。退出后仍然生效。按 **Ctrl+R** 恢复原来的指针，确认恢复后再删除应用及 `%LOCALAPPDATA%\DotCursor`。
 
-**[纯指针包](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.2/DotCursor-Windows11-Cursors.zip)** 无需运行程序。解压到固定目录，按 **Win+R** 输入 `main.cpl`，打开「指针」页。先另存原方案，再选「正常选择」→「浏览」→ `Arrows\breeze.ani` →「应用」。选回原方案即可恢复。
+**[纯指针包](https://github.com/AshinaSan17/DotCursor/releases/download/v2.2.0-win.1/DotCursor-Windows11-Cursors.zip)** 无需运行程序。解压到固定目录，按 **Win+R** 输入 `main.cpl`，打开「指针」页。先另存原方案，再选「正常选择」→「浏览」→ `Arrows\breeze.ani` →「应用」。选回原方案即可恢复。
 
 > [!NOTE]
-> 应用版未签名。若 Windows 阻止运行，可以用纯指针包。已在 Windows Server 2025 上测试加载、切换和恢复，尚未在 Windows 11 真机上验证多屏缩放与动画观感。查看 [Windows 说明和构建步骤](Windows/README.md) 或 [版本说明与校验值](https://github.com/AshinaSan17/DotCursor/releases/tag/v2.1.0-win.2)。
+> 应用版未签名。若 Windows 阻止运行，可以用纯指针包。已在 Windows Server 2025 上测试加载、切换和恢复，尚未在 Windows 11 真机上验证多屏缩放与动画观感。查看 [Windows 说明和构建步骤](Windows/README.md) 或 [版本说明与校验值](https://github.com/AshinaSan17/DotCursor/releases/tag/v2.2.0-win.1)。
 
 ## macOS 安装
 

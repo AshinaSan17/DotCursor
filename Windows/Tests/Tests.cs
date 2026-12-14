@@ -148,7 +148,7 @@ namespace DotCursor
                 if (folder == null) continue;
                 bool primary = art.Designs.Any(d => d.Id == id);
                 string stem = primary ? "Arrows/" + id.Substring(4) :
-                    (id.StartsWith("sky-wind-") ? "Roles/" : "Small/") + id.Substring(9);
+                    (id.StartsWith("sky-wind-") ? "Roles/" : "Gentle/") + id.Substring(9);
                 string path = Path.Combine(folder, stem);
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllBytes(path + ".cur", first);

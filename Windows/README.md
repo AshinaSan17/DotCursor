@@ -1,6 +1,6 @@
 # DotCursor for Windows 11
 
-[应用版 ZIP](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.2/DotCursor-Windows11.zip) · [纯指针包 ZIP](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.2/DotCursor-Windows11-Cursors.zip) · [版本说明](https://github.com/AshinaSan17/DotCursor/releases/tag/v2.1.0-win.2) · [返回主页](../README.md)
+[应用版 ZIP](https://github.com/AshinaSan17/DotCursor/releases/download/v2.2.0-win.1/DotCursor-Windows11.zip) · [纯指针包 ZIP](https://github.com/AshinaSan17/DotCursor/releases/download/v2.2.0-win.1/DotCursor-Windows11-Cursors.zip) · [版本说明](https://github.com/AshinaSan17/DotCursor/releases/tag/v2.2.0-win.1) · [返回主页](../README.md)
 
 ![Windows 版默认的灵动系列与指针预览](../Docs/windows-en.png)
 
@@ -17,9 +17,9 @@
 
 **应用版**　把 ZIP 解压到本地目录，双击 `DotCursor.exe`。保留同目录的 `DotCursor.exe.config`。选「灵动」和「仅箭头」，再点「应用指针」。先试试点击和拖动，觉得合适再切换到「常用」或「全套」。预览时可以切换深浅背景、查看原尺寸或加浅色描边。第一次打开时会参考系统动画选项。如果想看动态效果，确认「关闭动画」没有勾选。
 
-应用使用 [Windows 的 .NET Framework 4.8 运行环境](https://learn.microsoft.com/zh-cn/dotnet/framework/install/on-windows-and-server)，普通用户即可使用。程序没有代码签名。若系统提示无法运行，可选择纯指针包。可以在 PowerShell 中用 `Get-FileHash .\DotCursor-Windows11.zip -Algorithm SHA256` 核对文件，与同一版本的 [Windows-SHA256SUMS](https://github.com/AshinaSan17/DotCursor/releases/download/v2.1.0-win.2/Windows-SHA256SUMS) 比对。
+应用使用 [Windows 的 .NET Framework 4.8 运行环境](https://learn.microsoft.com/zh-cn/dotnet/framework/install/on-windows-and-server)，普通用户即可使用。程序没有代码签名。若系统提示无法运行，可选择纯指针包。可以在 PowerShell 中用 `Get-FileHash .\DotCursor-Windows11.zip -Algorithm SHA256` 核对文件，与同一版本的 [Windows-SHA256SUMS](https://github.com/AshinaSan17/DotCursor/releases/download/v2.2.0-win.1/Windows-SHA256SUMS) 比对。
 
-**纯指针包**　解压到一个固定目录。按 **Win+R**，输入 `main.cpl`，在「指针」页先另存原方案。选「正常选择」→「浏览」→ `Arrows\breeze.ani` →「应用」。用 `breeze.cur` 可以换成静态版。其他状态可以从 `Roles` 或 `Small` 选择，两套的云朵大小不同。具体文件名见压缩包里的「先读我.txt」。使用期间请保留解压目录。
+**纯指针包**　解压到一个固定目录。按 **Win+R**，输入 `main.cpl`，在「指针」页先另存原方案。选「正常选择」→「浏览」→ `Arrows\breeze.ani` →「应用」。用 `breeze.cur` 可以换成静态版。其他状态可以从 `Roles` 或 `Gentle` 选择，两套里的云朵大小相同，后者动作更舒缓。旧版使用 `Small` 的用户请在替换文件前重新选择对应的新指针。具体文件名见压缩包里的「先读我.txt」。使用期间请保留解压目录。
 
 ## 恢复与卸载
 

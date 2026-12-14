@@ -38,6 +38,7 @@ namespace DotCursor
             "十字", "四向", "水平", "垂直", "斜向 ↘", "斜向 ↗" };
         public static readonly int[] Counts = { 1, 5, 12 };
         public readonly List<Design> Designs;
+        public readonly Dictionary<string, string> RoleNotes;
         public readonly Dictionary<string, Sprite> Sprites;
         public readonly byte[] Logo;
         private readonly Dictionary<string, byte[]> frames = new Dictionary<string, byte[]>();
@@ -59,6 +60,7 @@ namespace DotCursor
                     Note = (string)x.Attribute("note"),
                     Poster = (int)x.Attribute("poster")
                 }).ToList();
+                RoleNotes = doc.Elements("role").ToDictionary(x => (string)x.Attribute("id"), x => (string)x.Attribute("note"));
                 Sprites = doc.Elements("sprite").Select(x => new Sprite
                 {
                     Id = (string)x.Attribute("id"),

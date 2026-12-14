@@ -11,7 +11,7 @@
     <AssemblyTitle>DotCursor</AssemblyTitle>
     <Product>DotCursor</Product>
     <Description>DotCursor · Cloud pointers</Description>
-    <Version>2.1.0-win.2</Version>
+    <Version>2.2.0-win.1</Version>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets/DotCursor.ico</ApplicationIcon>

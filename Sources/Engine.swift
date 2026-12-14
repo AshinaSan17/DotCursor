@@ -147,6 +147,7 @@ struct Choice: Codable, Identifiable {
 struct Library: Codable {
   let choices: [Choice]
   let icons: [String: Icon]
+  let roleNotes: [String: String]
   static func load() throws -> Library {
     guard let url = Bundle.main.url(forResource: "Library", withExtension: "plist") else {
       throw PointerProblem(tr("未找到内置指针。"))

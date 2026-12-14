@@ -59,8 +59,9 @@ struct Film {
   var current: Choice {
     engine.library.choices.first(where: { $0.id == selected.choice }) ?? engine.library.choices[0]
   }
+  var motionNote: String { engine.library.roleNotes[role] ?? current.note }
   var roleTitle: String { tr(roleLabels.first(where: { $0.0 == role })?.1 ?? "箭头") }
-  func canvasSize(_ id: String) -> CGFloat { CGFloat(engine.library.icons[id]?.w ?? 32) }
+  func canvasSize(_ id: String) -> CGFloat { CGFloat(engine.library.icons[id]?.w ?? 38) }
   var previewSize: CGFloat { canvasSize(selected.fileKey(for: role)) * (trueSize ? 1 : 3.87) }
   var roleCount: Int { [1, 5, 12][selected.scope] }
   var list: [Choice] { engine.library.choices.filter { $0.group == tab } }
@@ -285,7 +286,7 @@ struct Presets: View {
       }.padding(3).background(
         Color(red: 0.898, green: 0.918, blue: 0.968), in: RoundedRectangle(cornerRadius: 11))
       HStack(spacing: 9) { ForEach(model.list) { c in cell(c) } }
-      Text(tr(model.selected.still ? "已关闭动画，应用时保留每款的第一帧。" : model.current.note))
+      Text(tr(model.selected.still ? "已关闭动画，应用时保留每款的第一帧。" : model.motionNote))
         .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
       Divider().padding(.vertical, 1)
       HStack {
@@ -496,7 +497,7 @@ struct Guide: View {
         if let logo { Image(nsImage: logo).resizable().frame(width: 33, height: 33) }
         Text("DotCursor").font(.system(size: 22, weight: .bold, design: .rounded))
         Spacer()
-        Text(tr("白云指针  ·  2.1")).font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
+        Text(tr("白云指针  ·  2.2")).font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
       }
       ZStack {
         Dots(dark: false)

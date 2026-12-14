@@ -351,10 +351,10 @@ struct Pose {
       blink = eyelids(19)
     case "AppStarting":
       // Follow the little progress dial without competing with it.
-      ex = -10 + 14 * c
-      ey = -9 + 14 * s
+      ex = -10 + 19 * c
+      ey = -9 + 19 * s
       a = 0.086 * lead
-      dx = 0.18 * lead
+      dx = 0.46 * lead
       dy = 0.46 * turn
       blink = 1
     case "Help":
@@ -367,26 +367,33 @@ struct Pose {
       eyeSize = 1.07 + 0.113 * lean
       blink = eyelids(18)
     case "IBeam":
-      // Keep the eye line below the active line of text.
-      let scan = ease(1, 16) - ease(18, 22)
-      ex = -21 + 36 * scan
-      ey = -6 + 4 * scan
-      a = -0.045 + 0.07 * scan
-      dy = -0.29 * turn
-      blink = eyelids(20, 1.08)
+      // Read one line, dip the eyes to the next and blink on the return.
+      // The I-beam itself stays completely still.
+      let scan = ease(1, 15) - ease(17, 22)
+      let next = ease(14, 17) - ease(20, 23)
+      ex = -25 + 47 * scan
+      ey = -8 + 15 * next
+      dx = -0.56 + 1.12 * scan
+      dy = -0.36 * turn + 0.39 * next
+      a = -0.075 + 0.15 * scan
+      blink = eyelids(20, 1.22)
     case "Crosshair":
-      ex = -18 + 4.5 * look
-      ey = -12 + 3 * turn
-      dy = -0.14 * turn
-      height = 1 + 0.014 * turn
-      width = 1 - 0.012 * turn
-      blink = 1
+      // Lean toward the intersection and briefly narrow the eyes to focus.
+      let focus = ease(2, 8) - ease(13, 20)
+      ex = -4 - 19 * focus
+      ey = 2 - 18 * focus
+      dx = -0.59 * focus
+      dy = -0.57 * focus - 0.21 * turn
+      a = -0.10 * focus
+      blink = (1 - 0.36 * focus) * eyelids(18)
     case "SizeAll":
-      ex = 17 * cos(u + 0.4)
-      ey = 17 * sin(u + 0.4) + 2
-      dx = 0.36 * lead
-      dy = 0.36 * turn
-      a = 0.058 * lead
+      // Look ahead, pausing in each of the four cardinal directions.
+      let path = u - 0.18 * sin(4 * u)
+      ex = 21 * cos(path + 0.42)
+      ey = 21 * sin(path + 0.42) + 2
+      dx = 0.78 * cos(path)
+      dy = 0.78 * sin(path)
+      a = 0.09 * lead
       blink = eyelids(17)
     case "SizeWE", "SizeNS", "SizeNWSE", "SizeNESW":
       let vector: [String: (Double, Double)] = [
@@ -396,9 +403,9 @@ struct Pose {
       let (x, y) = vector[kind]!
       ex = 21 * x * look
       ey = 4 + 20 * y * look
-      dx = 0.53 * x * lead
-      dy = 0.53 * y * lead
-      a = 0.072 * x * lead
+      dx = 0.87 * x * lead
+      dy = 0.87 * y * lead
+      a = 0.105 * x * lead
       blink = 1
     default: self.initClassic(kind, t)
     }
@@ -501,54 +508,47 @@ struct Pose {
       eyeSize = 1 + 0.25 * settle
       ex = 22 * impulse
       ey = -12 * settle
-    case "focus":
-      ex = 5.6 * s
-      ey = 16 + 5 * c
-      eyeSize = 0.92
-      dy = 0.09 * c
-      a = 0.02 * s
     case "idle": break
     default: preconditionFailure("Unknown motion " + kind)
     }
   }
 }
 
+// All cursor roles share a logical canvas and a single cloud scale. Move the
+// cloud to clear individual marks without moving the mark or its hotspot.
 struct Layout {
-  let size: Int
-  let cx, cy, zoom, length: Double
-  init(_ key: String) {
+  static let size = 38
+  let mood: String
+  let gentle: Bool
+  let cx, cy, length: Double
+
+  init(_ key: String, gentle: Bool = false) {
+    mood = key
+    self.gentle = gentle
     switch key {
-    case "brand": (size, cx, cy, zoom, length) = (38, 0, 0, 1, 0)
-    case "nod", "wink", "snug", "sprout", "bloom", "maple", "frost":
-      (size, cx, cy, zoom, length) = (38, 25.03, 25.03, 1.25, 3.12)
-    case "breeze": (size, cx, cy, zoom, length) = (38, 25.03, 25.03, 1.25, 2.08)
-    case "sail": (size, cx, cy, zoom, length) = (38, 25.03, 25.03, 1.25, 3.12)
-    case "grin": (size, cx, cy, zoom, length) = (38, 25.03, 25.03, 1.25, 3.12)
-    case "read": (size, cx, cy, zoom, length) = (38, 25.03, 25.03, 1.25, 4.16)
-    case "Hand": (size, cx, cy, zoom, length) = (38, 25.55, 25.68, 1.19, 2.08)
-    case "Help", "No": (size, cx, cy, zoom, length) = (36, 24.15, 23.96, 1.16, 3.12)
-    case "AppStarting": (size, cx, cy, zoom, length) = (36, 24.15, 23.96, 1.16, 1.56)
-    case "IBeam": (size, cx, cy, zoom, length) = (32, 21.58, 23.08, 0.89, 4.16)
-    case "Crosshair": (size, cx, cy, zoom, length) = (32, 21.37, 21.58, 0.90, 4.16)
-    case "SizeAll", "SizeWE", "SizeNS", "SizeNWSE", "SizeNESW":
-      (size, cx, cy, zoom, length) = (32, 21.94, 22.15, 0.97, 3.12)
-    case "blink": (size, cx, cy, zoom, length) = (32, 21.52, 21.65, 1, 2.64)
-    case "bounce": (size, cx, cy, zoom, length) = (32, 21.52, 21.65, 1, 2.52)
-    case "float": (size, cx, cy, zoom, length) = (32, 21.52, 21.65, 1, 3.36)
-    case "happy": (size, cx, cy, zoom, length) = (32, 21.52, 21.65, 1, 2.88)
-    case "idle": (size, cx, cy, zoom, length) = (32, 21.52, 21.65, 1, 3.12)
-    case "look": (size, cx, cy, zoom, length) = (32, 21.52, 21.65, 1, 3.12)
-    case "peek": (size, cx, cy, zoom, length) = (32, 21.52, 21.65, 1, 2.88)
-    case "pop": (size, cx, cy, zoom, length) = (32, 21.52, 21.65, 1, 2.16)
-    case "shy": (size, cx, cy, zoom, length) = (32, 21.52, 21.65, 1, 3.36)
-    case "sleep": (size, cx, cy, zoom, length) = (32, 21.52, 21.65, 1, 3.84)
-    case "spin": (size, cx, cy, zoom, length) = (32, 21.52, 21.65, 1, 2.64)
-    case "still": (size, cx, cy, zoom, length) = (32, 21.52, 21.65, 1, 0.0)
-    case "focus": (size, cx, cy, zoom, length) = (32, 21.52, 21.65, 1, 3.12)
-    case "hop": (size, cx, cy, zoom, length) = (40, 26.18, 26.18, 1.35, 1.56)
-    default: preconditionFailure("Unknown layout " + key)
+    case "brand": (cx, cy) = (0, 0)
+    case "Hand": (cx, cy) = (26.0, 25.85)
+    case "IBeam": (cx, cy) = (25.03, 25.8)
+    default: (cx, cy) = (25.03, 25.03)
     }
+    let seconds: Double
+    switch key {
+    case "still", "brand": seconds = 0
+    case "hop", "AppStarting": seconds = 1.56
+    case "breeze", "Hand": seconds = 2.08
+    case "pop": seconds = 2.16
+    case "bounce": seconds = 2.52
+    case "blink", "spin": seconds = 2.64
+    case "happy", "peek", "IBeam": seconds = 2.88
+    case "float", "shy", "Crosshair": seconds = 3.36
+    case "sleep": seconds = 3.84
+    case "read": seconds = 4.16
+    default: seconds = 3.12
+    }
+    length = seconds * (gentle ? 1.16 : 1)
   }
+
+  var frames: Int { length == 0 ? 1 : 24 }
 }
 // Shade the curved rim and the reflection in a fixed light field while the silhouette turns.
 func bodyImage(_ pose: Pose, _ n: Int) -> CGImage {
@@ -666,17 +666,21 @@ extension Paint {
 }
 
 extension Paint {
-  func cloud(_ mood: String, _ t: Double, _ role: String) {
-    let pose = Pose(mood, t)
-    let layout = Layout(mood)
+  func cloud(_ layout: Layout, _ t: Double) {
+    let mood = layout.mood
+    var pose = Pose(mood, t)
+    if layout.gentle {
+      pose.dx *= 0.76
+      pose.dy *= 0.76
+      pose.a *= 0.76
+    }
     g.saveGState()
     defer { g.restoreGState() }
-    let shift = role == "Hand" && mood == "idle" ? 0.95 : 0
-    g.translateBy(
-      x: layout.cx + pose.dx * layout.zoom + shift, y: layout.cy + pose.dy * layout.zoom + shift)
-    g.scaleBy(x: layout.zoom, y: layout.zoom)
-    let a = role == "Arrow" ? 0.0620 : 0.0576
-    g.scaleBy(x: a * pose.width, y: a * pose.height)
+    let zoom = mood == "brand" ? 1.0 : 1.25
+    g.translateBy(x: layout.cx + pose.dx * zoom, y: layout.cy + pose.dy * zoom)
+    // Squash and stretch change the aspect ratio, but conserve projected area.
+    let scale = 0.062 * zoom / sqrt(pose.width * pose.height)
+    g.scaleBy(x: scale * pose.width, y: scale * pose.height)
     g.saveGState()
     g.scaleBy(x: 1, y: -1)
     g.interpolationQuality = .high
@@ -730,44 +734,44 @@ func png(_ source: CGImage) -> Data {
   precondition(CGImageDestinationFinalize(enc))
   return d as Data
 }
-func field(_ key: String) -> Int { Layout(key).size }
-func makeStrip(_ mood: String, _ role: String, _ n: Int, _ dim: Int) -> CGImage {
+func makeStrip(_ layout: Layout, _ role: String, _ dim: Int) -> CGImage {
+  let n = layout.frames
   let out = canvas(dim, dim * n)
   for i in 0..<n {
     let scale = (dim > 80 ? 1 : 4)
     let core = canvas(dim * scale, dim * scale)
     core.translateBy(x: 0, y: Double(dim * scale))
     core.scaleBy(
-      x: Double(dim * scale) / Double(field(mood)), y: Double(-dim * scale) / Double(field(mood)))
+      x: Double(dim * scale) / Double(Layout.size), y: Double(-dim * scale) / Double(Layout.size))
     let t = Double(i) / Double(n)
     let draw = Paint(g: core)
     draw.mainMark(role, t)
-    draw.cloud(mood, t, role)
+    draw.cloud(layout, t)
     out.interpolationQuality = .high
     out.draw(core.makeImage()!, in: CGRect(x: 0, y: (n - 1 - i) * dim, width: dim, height: dim))
   }
   return out.makeImage()!
 }
-func encode(_ mood: String, _ role: String, _ duration: Double) -> [String: Any] {
-  let n = duration == 0 ? 1 : 24
+func encode(_ layout: Layout, _ role: String) -> [String: Any] {
+  let n = layout.frames
   let xy: CGPoint
   switch role {
   case "Arrow", "AppStarting", "Help": xy = pt(2, 2)
   case "Hand": xy = pt(8, 2.5)
   default: xy = pt(9, 9)
   }
-  let size = field(mood)
-  let reps = [size, size * 2].map { png(makeStrip(mood, role, n, $0)) }
+  let size = Layout.size
+  let reps = [size, size * 2].map { png(makeStrip(layout, role, $0)) }
   return [
     "w": Double(size), "h": Double(size), "x": xy.x, "y": xy.y, "frames": n,
-    "delay": duration / Double(n), "reps": reps,
+    "delay": layout.length / Double(n), "reps": reps,
   ]
 }
 func faceBadge(_ side: Int) -> CGImage {
   let g = canvas(side, side)
   g.translateBy(x: Double(side) / 2, y: Double(side) / 2)
   g.scaleBy(x: Double(side) / 19.0, y: Double(-side) / 19.0)
-  Paint(g: g).cloud("brand", 0, "Arrow")
+  Paint(g: g).cloud(Layout("brand"), 0)
   return g.makeImage()!
 }
 func appMark(_ size: Int, _ face: CGImage) -> CGImage {
@@ -839,33 +843,28 @@ let assets = root.appendingPathComponent("Resources")
 let source = try Data(contentsOf: URL(fileURLWithPath: "Artwork/Choices.json"))
 let choices = try JSONSerialization.jsonObject(with: source) as! [[String: Any]]
 var catalog = [String: Any]()
+func render(_ id: String, _ layout: Layout, _ role: String) throws {
+  precondition(id.hasPrefix("sky-") && catalog[id] == nil)
+  let preview = makeStrip(layout, role, Layout.size * 6)
+  try png(preview).write(to: assets.appendingPathComponent(id + ".png"))
+  catalog[id] = encode(layout, role)
+}
 for entry in choices {
   let key = entry["id"] as! String
-  precondition(key.hasPrefix("sky-") && catalog[key] == nil)
-  let name = String(key.dropFirst(4))
-  let layout = Layout(name)
-  let size = layout.size == 32 ? 224 : layout.size * 6
-  let sheet = makeStrip(name, "Arrow", layout.length == 0 ? 1 : 24, size)
-  try png(sheet).write(to: assets.appendingPathComponent(key + ".png"))
-  catalog[key] = encode(name, "Arrow", layout.length)
+  try render(key, Layout(String(key.dropFirst(4))), "Arrow")
 }
-let precisionRoles: Set<String> = [
-  "IBeam", "Crosshair", "SizeAll", "SizeWE", "SizeNS", "SizeNWSE", "SizeNESW",
-]
 for role in roles {
-  let layout = Layout(role)
-  let key = "sky-wind-" + role
-  let preview = makeStrip(role, role, 24, layout.size * 6)
-  try png(preview).write(to: assets.appendingPathComponent(key + ".png"))
-  catalog[key] = encode(role, role, layout.length)
-  let small = precisionRoles.contains(role) ? "focus" : "idle"
-  catalog["sky-role-" + role] = encode(small, role, role == "AppStarting" ? 1.44 : 3.12)
+  try render("sky-wind-" + role, Layout(role), role)
+  try render("sky-role-" + role, Layout(role, gentle: true), role)
 }
-let library: [String: Any] = ["choices": choices, "icons": catalog]
+let notes = try JSONDecoder().decode(
+  [String: String].self, from: Data(contentsOf: URL(fileURLWithPath: "Artwork/RoleNotes.json")))
+precondition(Set(notes.keys) == Set(roles))
+let library: [String: Any] = ["choices": choices, "icons": catalog, "roleNotes": notes]
 let encoded = try PropertyListSerialization.data(
   fromPropertyList: library, format: .binary, options: 0)
 try encoded.write(to: assets.appendingPathComponent("Library.plist"))
-print("Rendered", choices.count, "designs and", roles.count, "supporting cursor types in two sizes")
+print("Rendered", choices.count, "designs and", roles.count, "supporting cursor types at 1× and 2×")
 let face = faceBadge(768)
 let smallFace = faceBadge(160)
 try png(smallFace).write(to: assets.appendingPathComponent("Dot.png"))
